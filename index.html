@@ -351,40 +351,41 @@
     "use strict";
     /* ================= data (現行版星球與軍師記憶頁的實際內容) ================= */
     var PLANETS = [
-      { id:"bni", name:"BNI 星系", color:"#3fe0ff", size:30, orbit:0.98, ring:false, tag:"商務人脈",
-        desc:"教練擔任執行董事的 BNI 大台南南區就在這顆星上，真誠、真鑽兩個分會和籌備中的真海盛都繞著它轉。找分會、找引薦、找商務夥伴，先飛來這裡。",
-        stats:[["教練身分","BNI 大台南南區執行董事"],["旗下分會","真誠・真鑽・真海盛（籌備）"]],
-        aliases:["bni","商務","分會","真誠","真鑽","真海盛","引薦","早餐會","會議"], pin:"bnixx", zhu:"ㄅㄣˋㄒㄧㄥˋㄒㄧˋ", rel:["people","masters"] },
-      { id:"talk", name:"大樹小講", color:"#ffc44d", size:26, orbit:1.13, ring:false, tag:"演講・課程",
-        desc:"26 年企業培訓、演講超過 6,000 場、受眾超過 10 萬人的內容都收在這顆星，是教練對外開講的主星。",
-        stats:[["企業培訓","26 年"],["演講場次","6,000+ 場"],["受眾","100,000+ 人"]],
-        aliases:["演講","課程","小講","開講","培訓","講座","上課"], pin:"dsxj", zhu:"ㄉㄚˋㄕㄨˋㄒㄧㄠˇㄐㄧㄤˇ", rel:["works","events"] },
-      { id:"people", name:"人才資料庫", color:"#4be3b0", size:24, orbit:0.86, ring:false, tag:"人才・夥伴",
-        desc:"合作夥伴與人才的資料星。找人、查背景、看誰能接哪一案，先飛來這顆星。",
+      { id:"bni", name:"BNI 星系", color:"#ff6b6b", size:30, orbit:0.98, ring:false, tag:"商務人脈",
+        desc:"您的事業本體：每天看的戰情、信用証與開發票等後台、各分會網站、培訓教材、團隊計畫。",
+        stats:[["教練身分","BNI 大台南南區執行董事"],["旗下分會","真誠・真鑽・真鑫・真貴・Team 01"]],
+        aliases:["bni","商務","分會","真誠","真鑽","真鑫","真貴","引薦","早餐會","會議"], pin:"bnixx", zhu:"ㄅㄣˋㄒㄧㄥˋㄒㄧˋ", rel:["people","works"] },
+      { id:"people", name:"人才資料庫", color:"#ffb36b", size:24, orbit:0.86, ring:false, tag:"人才・夥伴",
+        desc:"主力戰線：顧問師天團。做網頁的工具、上下架後台、人才調到哪裡用，都在這裡。",
         stats:[["用途","找人・查資料・媒合夥伴"]],
-        aliases:["人才","找人","夥伴","資料庫","名單","人脈"], pin:"rczlk", zhu:"ㄖㄣˊㄘㄞˊㄗㄌㄧㄠˋㄎㄨˋ", rel:["bni","masters"] },
-      { id:"works", name:"大樹教練全部作品", color:"#ffb03a", size:28, orbit:1.21, ring:true, tag:"作品總庫",
-        desc:"教練做過的網頁、課程與作品全收在這顆星。現行版星球統計共 553 件，是整個星系裡最大的一顆行星。",
+        aliases:["人才","找人","夥伴","資料庫","名單","人脈","顧問","顧問師","天團","講師","老師"], pin:"rczlk", zhu:"ㄖㄣˊㄘㄞˊㄗㄌㄧㄠˋㄎㄨˋ", rel:["bni","flow"] },
+      { id:"talk", name:"大樹小講", color:"#7fe0a8", size:26, orbit:1.13, ring:false, tag:"演講・課程",
+        desc:"辦活動的星球：最近的場次直接圍著轉，另外還有活動後台與現場工具、全部課程活動。",
+        stats:[["企業培訓","26 年"],["演講場次","6,000+ 場"],["受眾","100,000+ 人"]],
+        aliases:["演講","課程","小講","開講","培訓","講座","上課","活動","報名","簽到"], pin:"dsxj", zhu:"ㄉㄚˋㄕㄨˋㄒㄧㄠˇㄐㄧㄤˇ", rel:["works","flow"] },
+      { id:"assoc", name:"協會星系", color:"#f2a3c9", size:25, orbit:1.06, ring:false, tag:"協會・社團",
+        desc:"您目前經手的協會，每一個都是一顆星球，點進去是它的官網與相關頁面。",
+        stats:[["用途","協會官網・組織活動"]],
+        aliases:["協會","社團","校友會","組織","南應","新媒體","網紅","形象設計"], pin:"xhxx", zhu:"ㄒㄧㄝˊㄏㄨㄟˋㄒㄧㄥˋㄒㄧˋ", rel:["talk","people"] },
+      { id:"rpl", name:"結繩領導學", color:"#b99cff", size:23, orbit:0.92, ring:false, tag:"結繩・傘繩",
+        desc:"主站、傘繩 DIY、線上課程、結繩戰報。",
+        stats:[["內容","主站・傘繩 DIY・線上課程・戰報"]],
+        aliases:["結繩","傘繩","領導學","rpl","手作","diy"], pin:"jslds", zhu:"ㄐㄧㄝˊㄕㄥˊㄌㄧㄥˇㄉㄠˇㄒㄩㄝˊ", rel:["talk","works"] },
+      { id:"ai", name:"AI 團隊", color:"#5fd4e6", size:22, orbit:0.79, ring:false, tag:"分身・特助",
+        desc:"照住的平台分：Mac 與雲端、Telegram 分身、LINE 分身，加上對話主控台、體檢報告、特助養成。",
+        stats:[["平台","Mac・雲端・Telegram・LINE"]],
+        aliases:["ai","分身","特助","小龍蝦","軍師","赫米斯","muse","機器人","telegram","line"], pin:"aitd", zhu:"", rel:["flow","people"] },
+      { id:"flow", name:"聯動工作流", color:"#8fc4ff", size:23, orbit:1.0, ring:false, tag:"流程・SOP",
+        desc:"把一件件 SOP 串成流水線，每一步標出：🟢 已自動、🟡 要您按一下、⚪ 還沒接。灰色虛線的就是下一步要接起來的地方。",
+        stats:[["流程","5 條"],["標記","🟢 已自動・🟡 要您按・⚪ 還沒接"]],
+        aliases:["工作流","流程","sop","聯動","自動化","開票","名片"], pin:"ldgzl", zhu:"ㄌㄧㄢˊㄉㄨㄥˋㄍㄨㄥㄗㄨㄛˋㄌㄧㄡˊ", rel:["talk","ai"] },
+      { id:"works", name:"大樹入口・全部作品", color:"#c8e07a", size:28, orbit:1.21, ring:true, tag:"作品總庫",
+        desc:"您的生活足跡與所有 AI 作品，照大樹入口的分類排好。",
         stats:[["作品總數","553 件"]],
-        aliases:["作品","全部作品","網頁","成品","網站"], pin:"dsjlqbzp", zhu:"ㄉㄚˋㄕㄨˋㄐㄧㄠˋㄌㄧㄢˋ", rel:["talk","events"] },
-      { id:"events", name:"活動工作流", color:"#ff7d6b", size:23, orbit:0.92, ring:false, tag:"活動・流程",
-        desc:"辦活動的流程星：從報名、通知到簽到，一場活動要跑的步驟都在這條軌道上。",
-        stats:[["用途","報名・通知・簽到"]],
-        aliases:["活動","工作流","流程","報名","簽到","行程","約"], pin:"hdgzl", zhu:"ㄏㄨㄛˊㄉㄨㄥˋㄍㄨㄥㄗㄨㄛˋㄌㄧㄡˊ", rel:["works","assoc"] },
-      { id:"assoc", name:"協會星系", color:"#6bb8ff", size:25, orbit:1.06, ring:false, tag:"協會・社團",
-        desc:"教練參與的協會與社團收在這片星系，校友會、推展會等組織的頁面與活動都從這裡進。",
-        stats:[["用途","協會頁面・組織活動"]],
-        aliases:["協會","社團","校友會","組織"], pin:"xhxx", zhu:"ㄒㄧㄝˊㄏㄨㄟˋㄒㄧㄥˋㄒㄧˋ", rel:["events","masters"] },
-      { id:"masters", name:"師父教練群", color:"#ffd97a", size:22, orbit:0.79, ring:false, tag:"顧問・教練",
-        desc:"各領域的師父與教練群像星。找顧問、找講師、找能一起合作的人，從這顆星開始。",
-        stats:[["用途","顧問・講師・合作媒合"]],
-        aliases:["師父","教練群","顧問","講師","老師"], pin:"sfjlq", zhu:"ㄕㄈㄨˋㄐㄧㄠˋㄌㄧㄢˋㄑㄩㄣˊ", rel:["people","bni"] },
-      { id:"green", name:"綠星（待命名）", color:"#7ee787", size:15, orbit:1.16, ring:false, tag:"尚未標名",
-        desc:"Mac 版的軌道上還有一顆綠色小球還沒標名。Muse 版先保留它的位置，等教練給它名字，再正式點亮。",
-        stats:[["狀態","待命名"]],
-        aliases:["綠星","綠色","小球","未命名"], pin:"lx", zhu:"ㄌㄩˋㄒㄧㄥˋ", rel:[] }
+        aliases:["作品","全部作品","網頁","成品","網站","大樹入口","入口"], pin:"dsrkqbzp", zhu:"ㄉㄚˋㄕㄨˋㄖㄨˋㄎㄡˇ", rel:["talk","bni"] }
     ];
     /* ================= 樹狀結構（照現行版 jarvis-orb 的 buildTree：點誰，誰變中心，它的孩子圍著它轉） ================= */
+    var FLOW_KIDS = [{"id": "flow-1", "name": "活動頁 → 報名 → 大樹小講", "color": "#8fc4ff", "desc": "設計好活動網頁之後，一路接到報名系統、大樹小講、報名通知。\n7 步：已自動 5、要您按一下 2、還沒接 0。", "kids": [{"id": "fl1-s1", "name": "1. 用 TAVA／MUSE 做活動頁", "color": "#f0c062", "desc": "🟡 要您按一下：\n把需求丟給 TAVA 或 MUSE，貼的都是同一份「綜合指令集」。", "url": "https://coach1973.github.io/bigtree-web-guide/"}, {"id": "fl1-s2", "name": "2. 上架策展中心", "color": "#7fe0a8", "desc": "🟢 已自動：\n推上 GitHub 就自動上線到 event.bymyway.com，給短網址。"}, {"id": "fl1-s3", "name": "3. 收進大樹入口", "color": "#7fe0a8", "desc": "🟢 已自動：\n上架當下自動重建大樹入口並分好類，賈維斯星球也跟著多一顆。", "url": "https://event.bymyway.com/curated/go/"}, {"id": "fl1-s4", "name": "4. 判斷大樹主講／協辦", "color": "#7fe0a8", "desc": "🟢 已自動：\n後台讀網頁自動判斷大樹教練的角色；主講、同台自動放進大樹小講，協辦只留紀錄。"}, {"id": "fl1-s5", "name": "5. 掛上報名系統", "color": "#f0c062", "desc": "🟡 要您按一下：\n現在要跟軍師說一句「加上報名」才會建報名表。", "url": "https://event.bymyway.com/admin/sessions"}, {"id": "fl1-s6", "name": "6. 出現在大樹小講", "color": "#7fe0a8", "desc": "🟢 已自動：\n主講、同台、還有未來場次的，自動列上大樹小講。", "url": "https://event.bymyway.com/bigtree/"}, {"id": "fl1-s7", "name": "7. 報名即時通知群", "color": "#7fe0a8", "desc": "🟢 已自動：\n有人報名，Telegram「活動報名即時通知」群馬上收到。"}]}, {"id": "flow-2", "name": "TAVA 出圖 → 小龍蝦 → 接回網頁", "color": "#8fc4ff", "desc": "TAVA 跑完給出圖指令，交給小龍蝦出圖，再把圖接回設計好的網頁。\n5 步：已自動 4、要您按一下 1、還沒接 0。", "kids": [{"id": "fl2-s1", "name": "1. TAVA 跑完給出圖指令", "color": "#7fe0a8", "desc": "🟢 已自動：\nTAVA 交接包裡附 image-prompts，每張圖要畫什麼都寫好了。", "url": "https://www.tava-ai.com/chat"}, {"id": "fl2-s2", "name": "2. 交給小龍蝦出圖（LK888）", "color": "#f0c062", "desc": "🟡 要您按一下：\n現在要把指令丟給小龍蝦或軍師，用 LK888 照專案畫風出圖。", "url": "https://coach1973.github.io/ai-go/lk888-inject.html"}, {"id": "fl2-s3", "name": "3. 出圖完成通知賈維斯", "color": "#7fe0a8", "desc": "🟢 已自動：\n出圖程式一畫完就通知：Telegram 私訊教練（附一覽圖），賈維斯總櫃檯同時收到結果。"}, {"id": "fl2-s4", "name": "4. 自動接回設計好的網頁", "color": "#7fe0a8", "desc": "🟢 已自動：\n出圖程式自己查到這個網頁在哪，直接把圖換進對應位置、推上線，並檢查線上圖片打得開。"}, {"id": "fl2-s5", "name": "5. 上架並給網址", "color": "#7fe0a8", "desc": "🟢 已自動：\n接回之後推上去，自動上線、收進大樹入口。"}]}, {"id": "flow-3", "name": "人才進資料庫 → 到處使用", "color": "#8fc4ff", "desc": "一個人做好個人品牌頁，就進人才資料庫，之後協會、分會、導師團都能直接調用。\n7 步：已自動 3、要您按一下 3、還沒接 0、選項 1。", "kids": [{"id": "fl3-s1", "name": "1. 做個人品牌頁（綜合指令集）", "color": "#f0c062", "desc": "🟡 要您按一下：\n把「綜合指令集」貼給 TAVA 或 MUSE，照個人品牌鐵律做，一定要有本人照。", "url": "https://coach1973.github.io/bigtree-web-guide/"}, {"id": "fl3-s2", "name": "2. 上架後自動進「未上架人才」", "color": "#7fe0a8", "desc": "🟢 已自動：\n策展上架當下，像個人頁的自動加進未上架名單。"}, {"id": "fl3-s3", "name": "3. 教練勾選上架顧問師天團", "color": "#f0c062", "desc": "🟡 要您按一下：\n在後台勾選就上架。", "url": "https://event.bymyway.com/skyteam/admin"}, {"id": "fl3-s4", "name": "4. 自動重產邀請函名單", "color": "#7fe0a8", "desc": "🟢 已自動：\n上架或下架之後，邀請函名單自動重做並推上線。教練版與佩佩老師版各一份。", "url": "https://event.bymyway.com/curated/team-invite-muse/"}, {"id": "fl3-s5", "name": "5. 佩佩老師的邀請函", "color": "#7fe0a8", "desc": "🟢 已自動：\n邀請人寫佩佩老師，對方填 30 分鐘時間後由佩佩 LINE 回覆，不排進教練行程。", "url": "https://event.bymyway.com/curated/team-invite-peipei/"}, {"id": "fl3-s6", "name": "6. （選項）調派到協會顧問團", "color": "#9fb8ff", "desc": "🔹 選項：您說要調派才做：\n不是每個人都要調派：教練說要調誰才調，例如把 10 位顧問放進中華新媒體影音發展協會。", "url": "https://event.bymyway.com/curated/nmda/"}, {"id": "fl3-s7", "name": "7. 真 AI 線上分會・百人導師・理監事", "color": "#f0c062", "desc": "🟡 要您按一下：\n同一批人才資料，也拿去真 AI 線上分會、AI 百人導師、校友會理監事顧問團。", "url": "https://event.bymyway.com/curated/zhen-ai-summit/"}]}, {"id": "flow-4", "name": "名片 → 資料庫 → 媒合", "color": "#8fc4ff", "desc": "拍名片就入庫，之後找人才、找專業、產業鏈媒合都查得到。\n3 步：已自動 3、要您按一下 0、還沒接 0。", "kids": [{"id": "fl4-s1", "name": "1. 傳照片＋「名片」兩個字", "color": "#7fe0a8", "desc": "🟢 已自動：\nLINE 或 Telegram 都行，照片自動存進名片資料夾。"}, {"id": "fl4-s2", "name": "2. 自動辨識入庫", "color": "#7fe0a8", "desc": "🟢 已自動：\n幾秒到十幾秒內辨識完成，寫進名片資料庫。", "url": "https://namecard.bymyway.com/"}, {"id": "fl4-s3", "name": "3. 找人才・找專業", "color": "#7fe0a8", "desc": "🟢 已自動：\n直接搜尋，或看產業鏈媒合總覽。", "url": "https://namecard.bymyway.com/find"}]}, {"id": "flow-5", "name": "BNI 培訓開票", "color": "#8fc4ff", "desc": "培訓費、入會續約的發票，查、開、記一條龍。\n3 步：已自動 1、要您按一下 2、還沒接 0。", "kids": [{"id": "fl5-s1", "name": "1. 查有沒有開過", "color": "#7fe0a8", "desc": "🟢 已自動：\n問賈維斯「OO 開過票沒」，兩套紀錄一起查。"}, {"id": "fl5-s2", "name": "2. 開發票（ezPay）", "color": "#f0c062", "desc": "🟡 要您按一下：\n金額與買受人跟教練確認後開立。", "url": "https://namecard.bymyway.com/invoice-admin"}, {"id": "fl5-s3", "name": "3. 開完寫回紀錄", "color": "#f0c062", "desc": "🟡 要您按一下：\n開成功的同一輪，軍師把紀錄寫回培訓資料庫。", "url": "https://coach1973.github.io/BNI-Training/"}]}];
     var KIDS = {
       bni: [
         { id:"bni-war", name:"每天看的戰情", color:"#57e6ff", desc:"全區戰情儀表板、培訓總覽、來賓總覽、邀約排行、燈號表，一早先看這裡。" },
@@ -409,21 +410,41 @@
         { id:"ppl-brand", name:"個人品牌頁", color:"#57d9ae", desc:"大樹入口「人物・個人品牌」分類的全部個人頁。" }
       ],
       talk: [
-        { id:"talk-train", name:"企業內訓", color:"#ffc44d", desc:"26 年企業培訓的內訓課程，企業邀約從這裡進。" },
-        { id:"talk-speech", name:"公開演講", color:"#ffcf6b", desc:"演講超過 6,000 場、受眾超過 10 萬人的公開講座。" },
         { id:"talk-tools", name:"活動後台與現場工具", color:"#ffb03a", desc:"場次管理、簽到、抽獎、教材後台，辦活動當天用的工具都在這。" },
         { id:"talk-all", name:"全部課程活動", color:"#ffd97a", desc:"大樹入口「課程・活動」分類的全部網頁。" }
       ],
+      rpl: [
+        { id:"rpl-main", name:"結繩領導學主站", color:"#b99cff", desc:"兩日工作坊、企業講座、顧問、專書介紹。", url:"https://event.bymyway.com/curated/rpl-leadership/" },
+        { id:"rpl-diy", name:"傘繩 DIY", color:"#a98aff", desc:"半天手作；2027 年 3/17 蘭都、4/14 沐藝家。", url:"https://event.bymyway.com/curated/rpl-diy/" },
+        { id:"rpl-class", name:"傘繩線上課程", color:"#c4aaff", desc:"購課登記 → 後台開通 → 學員登入。", url:"https://event.bymyway.com/curated/rpl-class/" },
+        { id:"rpl-war", name:"結繩戰報", color:"#9b7df5", desc:"開課倒數、目標達成率、邀請人統計（要登入）。", url:"https://rpl-workshop.bymyway.com/admin" }
+      ],
+      ai: [
+        { id:"ai-mac", name:"Mac 與雲端", color:"#5fd4e6", desc:"Mac 軍師、Muse、赫米斯、小龍蝦主分身。", kids:[
+          { id:"ai-mac-1", name:"Mac 軍師（Claude）", color:"#5fd4e6", desc:"Mac 上的 Claude，負責策略判斷、修系統、上架網頁。" },
+          { id:"ai-mac-2", name:"Muse（Meta）", color:"#5fd4e6", desc:"雲端寫手，Mac 與聯想兩個帳號記憶不通，靠信箱交接。" },
+          { id:"ai-mac-3", name:"赫米斯（MiniMax）", color:"#5fd4e6", desc:"另一套 AI 閘道，跟分身共用 MiniMax 金鑰。" },
+          { id:"ai-mac-4", name:"小龍蝦（MiniMax）", color:"#5fd4e6", desc:"主分身，Telegram 與 LINE 都接，跑 MiniMax。" }] },
+        { id:"ai-tg", name:"Telegram 分身", color:"#4fc3d9", desc:"孔大哥、巴哈、怡靜、楊尚儒、杉榕。", kids:[
+          { id:"ai-tg-1", name:"孔大哥（電報）", color:"#4fc3d9", desc:"孔大哥專屬。" },
+          { id:"ai-tg-2", name:"巴哈（電報）", color:"#4fc3d9", desc:"佩佩老師專屬，做海報、簡報。" },
+          { id:"ai-tg-3", name:"怡靜（電報）", color:"#4fc3d9", desc:"怡靜 AI 群。" },
+          { id:"ai-tg-4", name:"楊尚儒（電報）", color:"#4fc3d9", desc:"楊尚儒老師的分身。" },
+          { id:"ai-tg-5", name:"杉榕（電報）", color:"#4fc3d9", desc:"大A師兄，BNI 夥伴；11/29 從 VPS 搬到 Mac。" }] },
+        { id:"ai-line", name:"LINE 分身", color:"#6fdcef", desc:"大臺南南區小幫手、榮樹下、教練都在想什麼。", kids:[
+          { id:"ai-line-1", name:"台南分身（LINE）", color:"#6fdcef", desc:"LINE 官方帳號「大臺南南區小幫手」。" },
+          { id:"ai-line-2", name:"榮樹下分身（LINE）", color:"#6fdcef", desc:"榮樹下 LINE 群。" },
+          { id:"ai-line-3", name:"教練都在想什麼（LINE）", color:"#6fdcef", desc:"好友來問教練的想法。" }] },
+        { id:"ai-console", name:"對話主控台", color:"#5fd4e6", desc:"看各分身在聊什麼。" },
+        { id:"ai-check", name:"體檢與檢討報告", color:"#5fd4e6", desc:"賈維斯體檢、自我檢測、系統盤查。" },
+        { id:"ai-equip", name:"設備與分工", color:"#5fd4e6", desc:"空間清理、雲端與本機分工、外接 Claude 評估。" },
+        { id:"ai-grow", name:"特助養成", color:"#5fd4e6", desc:"特助 21 心法、實踐故事、試金石。" }
+      ],
+      flow: FLOW_KIDS,
       works: [
         { id:"wrk-go", name:"大樹入口", color:"#ffb03a", desc:"全部作品的入口頁，553 件作品都從這裡進。", url:"https://event.bymyway.com/curated/go/" },
         { id:"wrk-new", name:"最新加入", color:"#ffbe55", desc:"最近新上架的作品。" },
         { id:"wrk-ismart", name:"iSmart 開店平台", color:"#ff9d2e", desc:"開店平台，30 天試行中。", url:"https://www.bymyway.com.tw/" }
-      ],
-      events: [
-        { id:"evt-reg", name:"線上報名", color:"#ff7d6b", desc:"活動報名表，送出後自動建場次、即時通知。" },
-        { id:"evt-note", name:"通知提醒", color:"#ff8f7d", desc:"報名確認與活動提醒，自動送到參加者手上。" },
-        { id:"evt-check", name:"現場簽到", color:"#ff6a55", desc:"活動當天的簽到與名單核對。" },
-        { id:"evt-admin", name:"活動後台", color:"#ffa08f", desc:"場次管理與活動設定都在後台。" }
       ],
       assoc: [
         { id:"asc-tidda", name:"台灣形象設計發展協會", color:"#6bb8ff", desc:"官網、理監事名冊、協會活動。", url:"https://event.bymyway.com/curated/tidda/" },
@@ -433,11 +454,6 @@
         { id:"asc-mbba", name:"中華身心平衡推廣協會", color:"#8cc9ff", desc:"協會官網。", url:"https://event.bymyway.com/curated/mbba/" },
         { id:"asc-tut", name:"南應大校友會", color:"#3f8fd2", desc:"召集令、理監事、會員大會、校友之歌。", url:"https://event.bymyway.com/tut/" }
       ],
-      masters: [
-        { id:"mst-consult", name:"企業顧問", color:"#ffd97a", desc:"各領域的企業顧問，找顧問先來這裡。" },
-        { id:"mst-speaker", name:"課程講師", color:"#ffe08f", desc:"能邀約開課的講師群。" },
-        { id:"mst-match", name:"合作媒合", color:"#f5c95c", desc:"把對的人接到對的案子上。" }
-      ]
     };
     PLANETS.forEach(function(p){ if (KIDS[p.id]) p.kids = KIDS[p.id]; });
 
@@ -1001,7 +1017,6 @@
           html += '<span class="tag-pill"><i style="background:' + lf.color + '"></i>' + esc(cont ? cont.name : "星系總覽") + '</span>';
           html += '<h2>' + esc(lf.full || lf.name) + '</h2>';
           html += '<p>' + esc(lf.desc) + '</p>';
-          if (lf.id === "green") html += '<div class="note-box">這顆星還沒命名。教練給它一個名字，我就把它正式點亮。</div>';
           if (lf.stats){
             html += '<div class="stat-table">';
             lf.stats.forEach(function(s){ html += '<div class="stat-row"><span>' + esc(s[0]) + '</span><b>' + esc(s[1]) + '</b></div>'; });
@@ -1456,7 +1471,8 @@
       var cats = {}; (GO.cats || []).forEach(function(c){ cats[c.id] = c; });
       WORKS_N = (GO.stats && GO.stats.all) || WORKS_N;
       var works = planetById("works");
-      works.desc = "教練做過的網頁、課程與作品全收在這顆星，現在共 " + WORKS_N + " 件（跟大樹入口同一份資料，新作品上架會自動出現）。";
+      var nCats = (GO.cats || []).filter(function(c){ return c.i && c.i.length && c.id !== "todo"; }).length;
+      works.desc = "您的生活足跡與所有 AI 作品：" + WORKS_N + " 件、" + nCats + " 類，照大樹入口的分類排好。";
       works.stats = [["作品總數", WORKS_N + " 件"], ["分類", (GO.cats || []).filter(function(c){ return c.i && c.i.length; }).length + " 類"]];
       if (NODEMAP["wrk-go"]) NODEMAP["wrk-go"].desc = "全部作品的入口頁，" + WORKS_N + " 件作品都從這裡進。";
       // 最新加入：真的最新作品
@@ -1473,6 +1489,22 @@
       if (cats.bni) setLeafKids("bni-works", catKids(GO, cats.bni, "bw", "#4db2ff"), "大樹入口「BNI 商務團隊」分類，共 " + cats.bni.i.length + " 件。");
       if (cats.people) setLeafKids("ppl-brand", catKids(GO, cats.people, "pb", "#57d9ae"), "大樹入口「人物・個人品牌」分類，共 " + cats.people.i.length + " 件。");
       if (cats.course) setLeafKids("talk-all", catKids(GO, cats.course, "tc", "#ffd97a"), "大樹入口「課程・活動」分類，共 " + cats.course.i.length + " 件。");
+      // 結繩領導學：靜態四頁之後，再接大樹入口裡名字或說明有結繩／傘繩的作品（跟 Mac 版同一條規則）
+      var rplHave = {}; (NODEMAP["rpl"].kids || []).forEach(function(k){ if (k.url) rplHave[k.url] = 1; });
+      var rplMore = [];
+      (GO.items || []).forEach(function(it, ix){
+        if (!it || !it.u || rplHave[it.u] || /archive|admin/.test(it.k || "")) return;
+        if (/結繩|傘繩|rpl-/i.test(it.n + " " + (it.d || "") + " " + it.u)){ rplHave[it.u] = 1; rplMore.push(workNode(it, "rpl", ix, "#b99cff")); }
+      });
+      NODEMAP["rpl"].kids = NODEMAP["rpl"].kids.concat(grouped(rplMore, "rpl", "#b99cff"));
+      // AI 團隊：對話主控台等四顆接大樹入口「與賈維斯的對話檢討」系列
+      var jv = (GO.series || []).filter(function(x){ return x.id === "jarvis"; })[0];
+      if (jv){
+        [["ai-console","對話主控台"],["ai-check","體檢與檢討報告"],["ai-equip","設備與分工檢討"],["ai-grow","特助養成"]].forEach(function(m){
+          var idxs = []; (jv.groups || []).forEach(function(g){ if (g.t === m[1]) idxs = idxs.concat(g.i); });
+          setLeafKids(m[0], grouped(idxs.map(function(ix){ var it = GO.items[ix]; return it && it.u ? workNode(it, m[0], ix, "#5fd4e6") : null; }).filter(Boolean), m[0], "#5fd4e6"));
+        });
+      }
       if (cats.assoc){
         var assoc = planetById("assoc");
         assoc.kids.push({ id: "asc-all", name: "協會全部作品", color: "#5aa9f5", desc: "大樹入口「協會・組織・公益」分類，共 " + cats.assoc.i.length + " 件。",
