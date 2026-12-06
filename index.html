@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>賈維斯星球升級版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#04070d;
+        --bg2:#060d18;
+        --ink:#eaf4ff;
+        --mut:#9db8cc;
+        --dim:#6d8aa3;
+        --cyan:#3fe0ff;
+        --gold:#ffc44d;
+        --line:rgba(120,200,255,.16);
+        --glass:rgba(9,20,36,.78);
+        --glass2:rgba(13,28,48,.92);
+        --radius:18px;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ height:100%; }
+      body{
+        margin:0;
+        background:
+          radial-gradient(1100px 600px at 85% -10%, rgba(63,224,255,.10), transparent 60%),
+          radial-gradient(900px 700px at -10% 110%, rgba(255,196,77,.07), transparent 55%),
+          linear-gradient(180deg, var(--bg2), var(--bg));
+        color:var(--ink);
+        font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        display:flex; flex-direction:column;
+        min-height:100dvh;
+        overflow-x:hidden;
+      }
+      .num{ font-family:"Orbitron","Noto Sans TC",sans-serif; letter-spacing:.04em; }
+      button{ font-family:inherit; cursor:pointer; }
+      button, input{ min-height:2.25rem; }
+
+      /* ---------- top bar ---------- */
+      .topbar{
+        display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+        padding:12px 16px 10px;
+        border-bottom:1px solid var(--line);
+        background:rgba(4,10,20,.55);
+        backdrop-filter:blur(10px);
+        z-index:30;
+      }
+      .status-pill{
+        display:flex; align-items:center; gap:9px;
+        border:1px solid var(--line); border-radius:999px;
+        padding:7px 14px 7px 10px; background:var(--glass);
+        font-size:15px; font-weight:700; white-space:nowrap;
+      }
+      .status-dot{
+        width:11px; height:11px; border-radius:50%;
+        background:var(--cyan); box-shadow:0 0 10px var(--cyan);
+        flex:none;
+      }
+      .status-pill[data-state="listening"] .status-dot{ background:#4be3b0; box-shadow:0 0 12px #4be3b0; animation:pulse .7s ease-in-out infinite alternate; }
+      .status-pill[data-state="thinking"] .status-dot{ background:var(--gold); box-shadow:0 0 12px var(--gold); animation:pulse .32s ease-in-out infinite alternate; }
+      .status-pill[data-state="speaking"] .status-dot{ background:#ffb03a; box-shadow:0 0 12px #ffb03a; animation:pulse .45s ease-in-out infinite alternate; }
+      @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.45);} }
+
+      .search-wrap{ position:relative; flex:1 1 300px; max-width:660px; margin:0 auto; min-width:0; }
+      .search-box{
+        display:flex; align-items:center; gap:10px;
+        background:var(--glass2); border:1px solid rgba(63,224,255,.35);
+        border-radius:999px; padding:0 8px 0 18px; height:50px;
+        box-shadow:0 0 0 1px rgba(63,224,255,.06), 0 8px 30px rgba(0,0,0,.45);
+      }
+      .search-box:focus-within{ border-color:var(--cyan); box-shadow:0 0 0 2px rgba(63,224,255,.25), 0 8px 30px rgba(0,0,0,.45); }
+      .search-box svg{ flex:none; opacity:.85; }
+      #searchInput{
+        flex:1; min-width:0; background:transparent; border:0; outline:0;
+        color:var(--ink); font-size:18px; font-family:inherit; height:48px;
+      }
+      #searchInput::placeholder{ color:var(--dim); }
+      .kbd{
+        flex:none; font-size:12.5px; color:var(--mut);
+        border:1px solid var(--line); border-bottom-width:2px; border-radius:6px;
+        padding:2px 7px; background:rgba(255,255,255,.04); white-space:nowrap;
+      }
+      .mic-btn{
+        flex:none; width:38px; height:38px; border-radius:50%;
+        border:1px solid rgba(75,227,176,.5); background:rgba(75,227,176,.12);
+        display:grid; place-items:center; padding:0;
+      }
+      .mic-btn:hover{ background:rgba(75,227,176,.22); }
+      .results{
+        position:absolute; left:0; right:0; top:60px; z-index:60;
+        background:var(--glass2); border:1px solid var(--line); border-radius:var(--radius);
+        box-shadow:0 24px 60px rgba(0,0,0,.6); padding:8px;
+        max-height:min(62vh, 520px); overflow:auto;
+      }
+      .results[hidden]{ display:none; }
+      .results-label{ font-size:13px; color:var(--dim); padding:8px 10px 4px; letter-spacing:.08em; }
+      .result{
+        display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+        background:transparent; border:1px solid transparent; border-radius:12px;
+        padding:10px 12px; color:var(--ink); min-height:52px;
+      }
+      .result:hover, .result.active{ background:rgba(63,224,255,.08); border-color:rgba(63,224,255,.25); }
+      .result .dot{ width:14px; height:14px; border-radius:50%; flex:none; }
+      .result .r-main{ flex:1; min-width:0; }
+      .result .r-name{ font-size:17px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .result .r-sub{ font-size:13.5px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .result .r-type{
+        flex:none; font-size:12.5px; color:var(--mut);
+        border:1px solid var(--line); border-radius:999px; padding:3px 9px;
+      }
+      .result.top-hit{
+        border-color:rgba(255,196,77,.55); background:rgba(255,196,77,.07);
+        padding:14px; margin-bottom:6px;
+      }
+      .result.top-hit .r-name{ font-size:21px; font-weight:900; }
+      .result.top-hit .dot{ width:20px; height:20px; }
+      .top-badge{
+        flex:none; font-size:12.5px; font-weight:700; color:#1a1206;
+        background:var(--gold); border-radius:999px; padding:3px 10px;
+      }
+      .no-result{ padding:16px 12px; color:var(--mut); font-size:16px; line-height:1.6; }
+
+      .mode-switch{
+        display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--glass);
+      }
+      .mode-switch button{
+        border:0; background:transparent; color:var(--mut);
+        font-size:15.5px; font-weight:700; padding:9px 16px; min-height:40px;
+      }
+      .mode-switch button.on{ background:rgba(63,224,255,.16); color:var(--ink); }
+      .top-links{ display:flex; gap:8px; }
+      .top-links a{
+        color:var(--mut); text-decoration:none; font-size:14.5px; font-weight:500;
+        border:1px solid var(--line); border-radius:999px; padding:9px 13px;
+        display:inline-flex; align-items:center; min-height:40px; background:var(--glass);
+      }
+      .top-links a:hover{ color:var(--ink); border-color:rgba(63,224,255,.4); }
+
+      /* ---------- layout ---------- */
+      .layout{
+        flex:1; display:grid; grid-template-columns:minmax(0,1fr) 356px;
+        min-height:0;
+      }
+      .stage{ position:relative; min-height:420px; }
+      #scene{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+      #scene.dragging{ cursor:grabbing; }
+      #scene.pick{ cursor:pointer; }
+      .stage-stats{
+        position:absolute; top:14px; left:14px; display:flex; gap:8px; flex-wrap:wrap;
+        pointer-events:none; max-width:calc(100% - 28px);
+      }
+      .stat-chip{
+        background:var(--glass); border:1px solid var(--line); border-radius:12px;
+        padding:7px 12px; font-size:14px; color:var(--mut); backdrop-filter:blur(8px);
+      }
+      .stat-chip b{ color:var(--ink); font-size:17px; margin-right:5px; }
+      .stage-hint{
+        position:absolute; left:14px; bottom:14px; font-size:13.5px; color:var(--dim);
+        background:rgba(4,10,20,.55); border-radius:8px; padding:5px 10px; pointer-events:none;
+      }
+      .mem-banner{
+        position:absolute; top:14px; right:14px; max-width:min(320px, 70%);
+        background:var(--glass); border:1px solid rgba(255,196,77,.45); border-radius:12px;
+        padding:9px 13px; font-size:15px; line-height:1.5; backdrop-filter:blur(8px);
+      }
+      .mem-banner[hidden]{ display:none; }
+      .mem-banner b{ color:var(--gold); }
+
+      /* ---------- side panel ---------- */
+      .panel{
+        border-left:1px solid var(--line);
+        background:linear-gradient(180deg, rgba(10,22,40,.88), rgba(6,13,25,.94));
+        backdrop-filter:blur(12px);
+        overflow-y:auto; padding:20px 18px 18px;
+        display:flex; flex-direction:column; gap:14px;
+      }
+      .panel h2{ margin:0; font-size:24px; font-weight:900; line-height:1.25; }
+      .panel h3{ margin:6px 0 0; font-size:16px; font-weight:700; color:var(--mut); }
+      .panel p{ margin:0; font-size:16.5px; line-height:1.65; color:#cfe2f2; }
+      .tag-pill{
+        display:inline-flex; align-items:center; gap:7px; align-self:flex-start;
+        font-size:13.5px; font-weight:700; color:var(--ink);
+        border:1px solid var(--line); border-radius:999px; padding:5px 12px;
+        background:rgba(255,255,255,.04);
+      }
+      .tag-pill i{ width:9px; height:9px; border-radius:50%; display:block; }
+      .back-btn{
+        align-self:flex-start; background:rgba(63,224,255,.1); color:var(--cyan);
+        border:1px solid rgba(63,224,255,.35); border-radius:999px;
+        font-size:15px; font-weight:700; padding:8px 15px; min-height:38px;
+      }
+      .back-btn:hover{ background:rgba(63,224,255,.2); }
+      .open-link{
+        align-self:flex-start; display:inline-flex; align-items:center; min-height:38px;
+        background:var(--gold); color:#1a1206; text-decoration:none;
+        border-radius:999px; font-size:15px; font-weight:900; padding:8px 16px;
+      }
+      .crumb-line{ font-size:13.5px; color:var(--dim); line-height:1.5; }
+      .stat-table{ display:flex; flex-direction:column; gap:8px; }
+      .stat-row{
+        display:flex; justify-content:space-between; gap:14px; align-items:baseline;
+        border:1px solid var(--line); border-radius:12px; padding:10px 13px;
+        background:rgba(255,255,255,.03);
+      }
+      .stat-row span{ color:var(--mut); font-size:14.5px; }
+      .stat-row b{ font-size:16.5px; text-align:right; }
+      .planet-list{ display:flex; flex-direction:column; gap:8px; }
+      .planet-row{
+        display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+        background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:14px;
+        padding:11px 13px; color:var(--ink); min-height:56px;
+      }
+      .planet-row:hover{ border-color:rgba(63,224,255,.45); background:rgba(63,224,255,.06); }
+      .planet-row .dot{ width:15px; height:15px; border-radius:50%; flex:none; }
+      .planet-row .p-main{ flex:1; min-width:0; }
+      .planet-row .p-name{ font-size:17px; font-weight:700; }
+      .planet-row .p-tag{ font-size:13px; color:var(--mut); }
+      .planet-row .chev{ color:var(--dim); font-size:18px; flex:none; }
+      .rel-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+      .rel-chip{
+        border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--ink);
+        border-radius:999px; padding:8px 13px; font-size:14.5px; font-weight:500; min-height:38px;
+        display:inline-flex; align-items:center; gap:8px;
+      }
+      .rel-chip i{ width:9px; height:9px; border-radius:50%; display:block; }
+      .rel-chip:hover{ border-color:rgba(255,196,77,.55); }
+      .cat-row{
+        display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+        background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:14px;
+        padding:11px 13px; color:var(--ink); min-height:56px;
+      }
+      .cat-row.off{ opacity:.42; }
+      .cat-row .dot{ width:15px; height:15px; border-radius:50%; flex:none; }
+      .cat-row .p-main{ flex:1; min-width:0; }
+      .cat-row .p-name{ font-size:17px; font-weight:700; }
+      .cat-row .p-tag{ font-size:13px; color:var(--mut); }
+      .cat-row .eye{ flex:none; font-size:13px; color:var(--cyan); font-weight:700; }
+      .note-box{
+        border:1px dashed rgba(255,196,77,.5); border-radius:12px; padding:12px 14px;
+        font-size:15px; line-height:1.6; color:#ffe1a1; background:rgba(255,196,77,.05);
+      }
+
+      /* ---------- ask jarvis ---------- */
+      .ask{
+        margin-top:auto; border:1px solid var(--line); border-radius:var(--radius);
+        background:rgba(255,255,255,.03); padding:14px;
+        display:flex; flex-direction:column; gap:10px;
+      }
+      .ask-title{ display:flex; align-items:center; gap:10px; font-weight:900; font-size:17px; }
+      .wave{ display:flex; align-items:flex-end; gap:3px; height:18px; }
+      .wave i{ width:4px; border-radius:2px; background:var(--cyan); height:6px; }
+      .wave.on i{ animation:wv .6s ease-in-out infinite alternate; }
+      .wave.on i:nth-child(2){ animation-delay:.08s; } .wave.on i:nth-child(3){ animation-delay:.16s; }
+      .wave.on i:nth-child(4){ animation-delay:.24s; } .wave.on i:nth-child(5){ animation-delay:.32s; }
+      .wave.on i:nth-child(6){ animation-delay:.4s; } .wave.on i:nth-child(7){ animation-delay:.48s; }
+      @keyframes wv{ from{ height:4px; } to{ height:17px; } }
+      .ask-reply{
+        font-size:16px; line-height:1.65; color:#dceefb; min-height:52px;
+        background:rgba(4,12,22,.6); border:1px solid var(--line); border-radius:12px; padding:11px 13px;
+      }
+      .ask-reply:empty::before{ content:"問我作品、記憶、BNI，或直接說你想去哪顆星。"; color:var(--dim); }
+      .ask-form{ display:flex; gap:8px; }
+      .ask-form input{
+        flex:1; min-width:0; background:rgba(4,12,22,.7); border:1px solid var(--line);
+        border-radius:999px; color:var(--ink); font-size:16px; padding:0 16px; height:44px; outline:0; font-family:inherit;
+      }
+      .ask-form input:focus{ border-color:var(--cyan); }
+      .ask-form button{
+        flex:none; border:0; border-radius:999px; height:44px; padding:0 18px;
+        background:var(--gold); color:#1a1206; font-size:15.5px; font-weight:900;
+      }
+      .quick-q{ display:flex; flex-wrap:wrap; gap:7px; }
+      .quick-q button{
+        border:1px solid var(--line); background:transparent; color:var(--mut);
+        border-radius:999px; padding:6px 12px; font-size:13.5px; min-height:34px;
+      }
+      .quick-q button:hover{ color:var(--ink); border-color:rgba(63,224,255,.4); }
+
+      .foot-note{ font-size:13px; color:var(--dim); line-height:1.6; }
+
+      /* ---------- mobile ---------- */
+      @media (max-width: 900px){
+        .topbar{ gap:9px; padding:10px 10px 8px; }
+        .kbd{ display:none; }
+        .search-box{ padding-left:14px; height:48px; }
+        #searchInput{ font-size:16.5px; }
+        .mode-switch button{ padding:8px 12px; font-size:14.5px; }
+        .top-links a{ padding:8px 10px; font-size:13.5px; }
+        .status-pill{ font-size:14px; padding:6px 11px 6px 9px; }
+        .layout{ grid-template-columns:1fr; grid-template-rows:52dvh auto; }
+        .stage{ min-height:0; }
+        .panel{ border-left:0; border-top:1px solid var(--line); overflow:visible; }
+        .search-wrap{ order:3; flex-basis:100%; max-width:none; }
+        .top-links{ margin-left:auto; }
+        .results{ position:fixed; left:10px; right:10px; top:auto; }
+        .stage-hint{ display:none; }
+        .panel h2{ font-size:22px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .status-dot, .wave.on i{ animation:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="status-pill" id="statusPill" data-state="idle">
+        <span class="status-dot"></span>
+        <span id="statusText">賈維斯・待命</span>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3fe0ff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.6-4.6"/></svg>
+          <input id="searchInput" type="text" autocomplete="off" placeholder="打關鍵字，我直接帶你飛過去…（例：小講、BNI、找人、SSD）" aria-label="搜尋星球、記憶與功能" />
+          <span class="kbd">Ctrl K</span>
+          <button class="mic-btn" id="micBtn" type="button" aria-label="用說的問賈維斯">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4be3b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>
+          </button>
+        </div>
+        <div class="results" id="results" hidden></div>
+      </div>
+
+      <nav class="mode-switch" aria-label="檢視模式">
+        <button type="button" id="modeGalaxy" class="on">星系總覽</button>
+        <button type="button" id="modeMemory">記憶星圖</button>
+      </nav>
+
+      <div class="top-links">
+        <a href="https://event.bymyway.com/curated/jarvis-orb/" target="_blank" rel="noopener">現行版星球 ↗</a>
+        <a href="https://event.bymyway.com/curated/jarvis-orb/memory/" target="_blank" rel="noopener">記憶星球 ↗</a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage">
+        <canvas id="scene"></canvas>
+        <div class="stage-stats" id="stageStats"></div>
+        <div class="mem-banner" id="memBanner" hidden></div>
+        <div class="stage-hint" id="stageHint">點一顆星：它變中間，底下的圍著它轉・點中間那顆回上一層・拖曳旋轉</div>
+      </section>
+
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </main>
+
+    <script>
+    "use strict";
+    /* ================= data (現行版星球與軍師記憶頁的實際內容) ================= */
+    var PLANETS = [
+      { id:"bni", name:"BNI 星系", color:"#3fe0ff", size:30, orbit:0.98, ring:false, tag:"商務人脈",
+        desc:"教練擔任執行董事的 BNI 大台南南區就在這顆星上，真誠、真鑽兩個分會和籌備中的真海盛都繞著它轉。找分會、找引薦、找商務夥伴，先飛來這裡。",
+        stats:[["教練身分","BNI 大台南南區執行董事"],["旗下分會","真誠・真鑽・真海盛（籌備）"]],
+        aliases:["bni","商務","分會","真誠","真鑽","真海盛","引薦","早餐會","會議"], pin:"bnixx", zhu:"ㄅㄣˋㄒㄧㄥˋㄒㄧˋ", rel:["people","masters"] },
+      { id:"talk", name:"大樹小講", color:"#ffc44d", size:26, orbit:1.13, ring:false, tag:"演講・課程",
+        desc:"26 年企業培訓、演講超過 6,000 場、受眾超過 10 萬人的內容都收在這顆星，是教練對外開講的主星。",
+        stats:[["企業培訓","26 年"],["演講場次","6,000+ 場"],["受眾","100,000+ 人"]],
+        aliases:["演講","課程","小講","開講","培訓","講座","上課"], pin:"dsxj", zhu:"ㄉㄚˋㄕㄨˋㄒㄧㄠˇㄐㄧㄤˇ", rel:["works","events"] },
+      { id:"people", name:"人才資料庫", color:"#4be3b0", size:24, orbit:0.86, ring:false, tag:"人才・夥伴",
+        desc:"合作夥伴與人才的資料星。找人、查背景、看誰能接哪一案，先飛來這顆星。",
+        stats:[["用途","找人・查資料・媒合夥伴"]],
+        aliases:["人才","找人","夥伴","資料庫","名單","人脈"], pin:"rczlk", zhu:"ㄖㄣˊㄘㄞˊㄗㄌㄧㄠˋㄎㄨˋ", rel:["bni","masters"] },
+      { id:"works", name:"大樹教練全部作品", color:"#ffb03a", size:28, orbit:1.21, ring:true, tag:"作品總庫",
+        desc:"教練做過的網頁、課程與作品全收在這顆星。現行版星球統計共 553 件，是整個星系裡最大的一顆行星。",
+        stats:[["作品總數","553 件"]],
+        aliases:["作品","全部作品","網頁","成品","網站"], pin:"dsjlqbzp", zhu:"ㄉㄚˋㄕㄨˋㄐㄧㄠˋㄌㄧㄢˋ", rel:["talk","events"] },
+      { id:"events", name:"活動工作流", color:"#ff7d6b", size:23, orbit:0.92, ring:false, tag:"活動・流程",
+        desc:"辦活動的流程星：從報名、通知到簽到，一場活動要跑的步驟都在這條軌道上。",
+        stats:[["用途","報名・通知・簽到"]],
+        aliases:["活動","工作流","流程","報名","簽到","行程","約"], pin:"hdgzl", zhu:"ㄏㄨㄛˊㄉㄨㄥˋㄍㄨㄥㄗㄨㄛˋㄌㄧㄡˊ", rel:["works","assoc"] },
+      { id:"assoc", name:"協會星系", color:"#6bb8ff", size:25, orbit:1.06, ring:false, tag:"協會・社團",
+        desc:"教練參與的協會與社團收在這片星系，校友會、推展會等組織的頁面與活動都從這裡進。",
+        stats:[["用途","協會頁面・組織活動"]],
+        aliases:["協會","社團","校友會","組織"], pin:"xhxx", zhu:"ㄒㄧㄝˊㄏㄨㄟˋㄒㄧㄥˋㄒㄧˋ", rel:["events","masters"] },
+      { id:"masters", name:"師父教練群", color:"#ffd97a", size:22, orbit:0.79, ring:false, tag:"顧問・教練",
+        desc:"各領域的師父與教練群像星。找顧問、找講師、找能一起合作的人，從這顆星開始。",
+        stats:[["用途","顧問・講師・合作媒合"]],
+        aliases:["師父","教練群","顧問","講師","老師"], pin:"sfjlq", zhu:"ㄕㄈㄨˋㄐㄧㄠˋㄌㄧㄢˋㄑㄩㄣˊ", rel:["people","bni"] },
+      { id:"green", name:"綠星（待命名）", color:"#7ee787", size:15, orbit:1.16, ring:false, tag:"尚未標名",
+        desc:"現行版的軌道上還有一顆綠色小球還沒標名。升級版先保留它的位置，等教練給它名字，再正式點亮。",
+        stats:[["狀態","待命名"]],
+        aliases:["綠星","綠色","小球","未命名"], pin:"lx", zhu:"ㄌㄩˋㄒㄧㄥˋ", rel:[] }
+    ];
+    /* ================= 樹狀結構（照現行版 jarvis-orb 的 buildTree：點誰，誰變中心，它的孩子圍著它轉） ================= */
+    var KIDS = {
+      bni: [
+        { id:"bni-war", name:"每天看的戰情", color:"#57e6ff", desc:"全區戰情儀表板、培訓總覽、來賓總覽、邀約排行、燈號表，一早先看這裡。" },
+        { id:"bni-admin", name:"後台系統", color:"#3fb7ff", desc:"信用証追蹤、開發票、培訓紀錄、名片資料庫、找人才、產業鏈媒合，都在後台處理。" },
+        { id:"bni-chapters", name:"各分會", color:"#6bd5ff", desc:"真誠、真鑽、真鑫、真貴、Team 01，加上分會總表與培訓行事曆。點它進去，每個分會各是一顆星。", kids:[
+          { id:"ch-zc", name:"真誠分會", color:"#57e6ff", desc:"BNI 真誠分會，教練固定參與線上例會的分會。" },
+          { id:"ch-zz", name:"真鑽分會", color:"#6bd5ff", desc:"BNI 真鑽分會。" },
+          { id:"ch-zx", name:"真鑫分會", color:"#7ac7ff", desc:"BNI 真鑫分會。" },
+          { id:"ch-zg", name:"真貴分會", color:"#4db2ff", desc:"BNI 真貴分會。" },
+          { id:"ch-t01", name:"Team 01", color:"#3fe0ff", desc:"Team 01 分會。" },
+          { id:"ch-all", name:"分會總表", color:"#2f9dff", desc:"大台南南區分會總表與培訓行事曆。", url:"https://chapters.bymyway.com/" }
+        ]},
+        { id:"bni-edu", name:"培訓教材", color:"#2f9dff", desc:"上台用的互動教材與工作坊頁，新的 BNI 互動教材會自動加進來。" },
+        { id:"bni-team", name:"團隊計畫", color:"#7ac7ff", desc:"團隊計畫、組隊筆記、AI 企業團隊戰略、百人軍火庫、信任遊戲。" },
+        { id:"bni-works", name:"BNI 全部作品", color:"#4db2ff", desc:"大樹入口「BNI 商務團隊」分類的全部網頁。" }
+      ],
+      people: [
+        { id:"ppl-sky", name:"顧問師天團", color:"#4be3b0", desc:"人才軍火庫首頁照片牆、未上架人才、團隊邀請函都在這裡。", url:"https://event.bymyway.com/curated/skyteam/" },
+        { id:"ppl-web", name:"做網頁的工具", color:"#3fd6a4", desc:"做網頁只要一份綜合指令集，TAVA 和 MUSE 都照它做。" },
+        { id:"ppl-admin", name:"人才上下架", color:"#63e2b8", desc:"誰上架、誰下架，都在這幾個後台勾選。" },
+        { id:"ppl-use", name:"人才用到哪裡", color:"#35c793", desc:"同一批人才資料，拿去協會顧問團、真 AI 線上團隊、校友會理監事都能用。" },
+        { id:"ppl-brand", name:"個人品牌頁", color:"#57d9ae", desc:"大樹入口「人物・個人品牌」分類的全部個人頁。" }
+      ],
+      talk: [
+        { id:"talk-train", name:"企業內訓", color:"#ffc44d", desc:"26 年企業培訓的內訓課程，企業邀約從這裡進。" },
+        { id:"talk-speech", name:"公開演講", color:"#ffcf6b", desc:"演講超過 6,000 場、受眾超過 10 萬人的公開講座。" },
+        { id:"talk-tools", name:"活動後台與現場工具", color:"#ffb03a", desc:"場次管理、簽到、抽獎、教材後台，辦活動當天用的工具都在這。" },
+        { id:"talk-all", name:"全部課程活動", color:"#ffd97a", desc:"大樹入口「課程・活動」分類的全部網頁。" }
+      ],
+      works: [
+        { id:"wrk-go", name:"大樹入口", color:"#ffb03a", desc:"全部作品的入口頁，553 件作品都從這裡進。", url:"https://event.bymyway.com/curated/go/" },
+        { id:"wrk-new", name:"最新加入", color:"#ffbe55", desc:"最近新上架的作品。" },
+        { id:"wrk-ismart", name:"iSmart 開店平台", color:"#ff9d2e", desc:"開店平台，30 天試行中。", url:"https://www.bymyway.com.tw/" }
+      ],
+      events: [
+        { id:"evt-reg", name:"線上報名", color:"#ff7d6b", desc:"活動報名表，送出後自動建場次、即時通知。" },
+        { id:"evt-note", name:"通知提醒", color:"#ff8f7d", desc:"報名確認與活動提醒，自動送到參加者手上。" },
+        { id:"evt-check", name:"現場簽到", color:"#ff6a55", desc:"活動當天的簽到與名單核對。" },
+        { id:"evt-admin", name:"活動後台", color:"#ffa08f", desc:"場次管理與活動設定都在後台。" }
+      ],
+      assoc: [
+        { id:"asc-tidda", name:"台灣形象設計發展協會", color:"#6bb8ff", desc:"官網、理監事名冊、協會活動。", url:"https://event.bymyway.com/curated/tidda/" },
+        { id:"asc-nmda", name:"中華新媒體影音發展協會", color:"#5aa9f5", desc:"NMDA 官網、會員資料、啟動大會、顧問團。", url:"https://event.bymyway.com/curated/nmda/" },
+        { id:"asc-cica", name:"中華網紅協會", color:"#7cc2ff", desc:"CICA 官網、零基礎學 AI 課、創會理事長。", url:"https://event.bymyway.com/cica/" },
+        { id:"asc-gh", name:"全球健康發展協會", color:"#4b9fe8", desc:"協會官網。", url:"https://event.bymyway.com/curated/global-health/" },
+        { id:"asc-mbba", name:"中華身心平衡推廣協會", color:"#8cc9ff", desc:"協會官網。", url:"https://event.bymyway.com/curated/mbba/" },
+        { id:"asc-tut", name:"南應大校友會", color:"#3f8fd2", desc:"召集令、理監事、會員大會、校友之歌。", url:"https://event.bymyway.com/tut/" }
+      ],
+      masters: [
+        { id:"mst-consult", name:"企業顧問", color:"#ffd97a", desc:"各領域的企業顧問，找顧問先來這裡。" },
+        { id:"mst-speaker", name:"課程講師", color:"#ffe08f", desc:"能邀約開課的講師群。" },
+        { id:"mst-match", name:"合作媒合", color:"#f5c95c", desc:"把對的人接到對的案子上。" }
+      ]
+    };
+    PLANETS.forEach(function(p){ if (KIDS[p.id]) p.kids = KIDS[p.id]; });
+
+    /* 把整棵樹攤平：每個節點記下它從根走下來的路徑 */
+    var NODEMAP = {}, NODEPATH = {};
+    (function(){
+      function walk(n, path, depth){
+        n.depth = depth;
+        NODEMAP[n.id] = n;
+        NODEPATH[n.id] = path;
+        (n.kids || []).forEach(function(k){ walk(k, path.concat([k.id]), depth + 1); });
+      }
+      PLANETS.forEach(function(p){ walk(p, [p.id], 1); });
+    })();
+    function nodeById(id){ return NODEMAP[id] || null; }
+    function currentContainer(){ return viewPath.length ? NODEMAP[viewPath[viewPath.length - 1]] : null; }
+    function pathNames(){
+      var names = ["大樹教練"];
+      viewPath.forEach(function(id){ if (NODEMAP[id]) names.push(NODEMAP[id].name); });
+      if (leafSel && NODEMAP[leafSel]) names.push(NODEMAP[leafSel].name);
+      return names;
+    }
+
+    var MEM_CATS = [
+      { id:"fix",   name:"教練糾正",   count:373, color:"#ff7d6b", desc:"教練親口糾正過的事，賈維斯不准再犯第二次的那些。這是記憶星圖裡最大的一群。" },
+      { id:"know",  name:"重要的知識", count:339, color:"#ffc44d", desc:"查證過、定案過的知識與規則，做事之前先來這裡對答案。" },
+      { id:"proj",  name:"執行中專案", count:126, color:"#3fe0ff", desc:"正在進行的專案進度與交辦事項，誰在做、做到哪，一看就知道。" },
+      { id:"me",    name:"關於我",     count:15,  color:"#4be3b0", desc:"關於教練本人的基本資料與偏好，量少但每一篇都重要。" }
+    ];
+    var MEM_TOTAL = 853, MEM_LINKS = 826;
+    var LIVE_URL = "https://event.bymyway.com/curated/jarvis-orb/";
+    var MEM_URL  = "https://event.bymyway.com/curated/jarvis-orb/memory/";
+
+    function byId(id){ return document.getElementById(id); }
+    function planetById(id){ for (var i=0;i<PLANETS.length;i++) if (PLANETS[i].id===id) return PLANETS[i]; return null; }
+    function catById(id){ for (var i=0;i<MEM_CATS.length;i++) if (MEM_CATS[i].id===id) return MEM_CATS[i]; return null; }
+    function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+    /* ================= search index ================= */
+    var SEARCH_ITEMS = [];
+    PLANETS.forEach(function(p){
+      SEARCH_ITEMS.push({ kind:"planet", id:p.id, name:p.name, sub:p.tag+"・點了直接飛過去", color:p.color,
+        aliases:p.aliases, pin:p.pin, zhu:p.zhu });
+    });
+    Object.keys(NODEMAP).forEach(function(id){
+      var n = NODEMAP[id];
+      if (planetById(id)) return; // 八顆主星已經在上面加入
+      var pathTxt = NODEPATH[id].slice(0, -1).map(function(x){ return NODEMAP[x].name; }).join(" › ");
+      SEARCH_ITEMS.push({ kind:"node", id:id, name:n.name,
+        sub:(pathTxt ? pathTxt + " › " : "") + (n.kids ? "點了進去，下一層圍著它轉" : "星球裡的項目"),
+        color:n.color, aliases:[], pin:"", zhu:"" });
+    });
+    MEM_CATS.forEach(function(c){
+      SEARCH_ITEMS.push({ kind:"memcat", id:c.id, name:c.name, sub:"記憶星圖・"+c.count+" 篇", color:c.color,
+        aliases:["記憶", c.name], pin:"", zhu:"" });
+    });
+    SEARCH_ITEMS.push({ kind:"mode", id:"memory", name:"軍師記憶星球", sub:"853 篇記憶・826 條連結", color:"#b18cff",
+      aliases:["記憶","星圖","軍師","回憶"], pin:"jsjyxq", zhu:"ㄐㄩㄣㄕㄐㄧˋㄧˋ" });
+    SEARCH_ITEMS.push({ kind:"link", id:"live", name:"現行版賈維斯星球", sub:"打開目前正在用的版本", color:"#3fe0ff",
+      aliases:["現行版","舊版","目前版本"], pin:"xxbjwxq", zhu:"" });
+
+    function isSubseq(q, s){
+      var i=0; q=q.toLowerCase(); s=s.toLowerCase();
+      for (var j=0;j<s.length && i<q.length;j++) if (s[j]===q[i]) i++;
+      return i===q.length;
+    }
+    function scoreItem(item, q){
+      if (!q) return 0;
+      var ql = q.toLowerCase(), best = 0;
+      if (item.name === q) best = 100;
+      else if (item.name.indexOf(q) === 0) best = 88;
+      else if (item.name.indexOf(q) >= 0) best = 80;
+      (item.aliases||[]).forEach(function(a){
+        if (a === q) best = Math.max(best, 78);
+        else if (a.indexOf(q) >= 0 || q.indexOf(a) >= 0) best = Math.max(best, 68);
+      });
+      if (item.pin && (item.pin.indexOf(ql) === 0)) best = Math.max(best, 72);
+      if (item.zhu && item.zhu.indexOf(q) === 0) best = Math.max(best, 72);
+      if (best === 0 && q.length >= 2 && isSubseq(q, item.name)) best = 45;
+      if (best === 0 && ql.length >= 2 && item.pin && isSubseq(ql, item.pin)) best = 42;
+      return best;
+    }
+    function searchAll(q){
+      q = (q||"").trim();
+      if (!q) return [];
+      var out = [];
+      SEARCH_ITEMS.forEach(function(it){
+        var s = scoreItem(it, q);
+        if (s > 0) out.push({ item:it, score:s });
+      });
+      out.sort(function(a,b){ return b.score - a.score; });
+      return out.slice(0, 6);
+    }
+
+    /* ================= state ================= */
+    var mode = "galaxy";               // galaxy | memory
+    var selected = null;               // planet id
+    var viewPath = [];                 // 樹的路徑（節點 id 陣列）；[] = 根，大樹教練在中間
+    var viewNodes = PLANETS;           // 現在圍著中心轉的節點
+    var leafSel = null;                // 目前點開看內容的葉節點 id
+    var viewT = 1;                     // 鑽進下一層的轉場進度 0..1
+    var centerHitR = 40;               // 中心星球的點擊半徑（畫圖時更新）
+    var recents = [];                  // in-memory only
+    var jarvisState = "idle";
+    var memHidden = {};                // catId -> true
+    var memFocus = null;               // catId or "ssd" highlight
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function setState(s, label){
+      jarvisState = s;
+      var pill = byId("statusPill");
+      pill.setAttribute("data-state", s);
+      byId("statusText").textContent = label || (
+        s==="listening" ? "賈維斯・聆聽中" :
+        s==="thinking" ? "賈維斯・思考中" :
+        s==="speaking" ? "賈維斯・回報中" : "賈維斯・待命");
+      byId("wave").className = "wave" + ((s==="listening"||s==="speaking") ? " on" : "");
+    }
+
+    /* ================= canvas scene ================= */
+    var canvas = byId("scene"), ctx = canvas.getContext("2d");
+    var W = 0, H = 0, DPR = 1;
+    function resize(){
+      var r = canvas.parentElement.getBoundingClientRect();
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(300, r.width); H = Math.max(300, r.height);
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      buildMemoryNodes();
+    }
+    window.addEventListener("resize", resize);
+
+    // deterministic rng
+    function rng(seed){ var a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+    // galaxy particles (3 號 Animated Galaxy：內暖外冷的旋渦星海)
+    var galaxyPts = [];
+    (function(){
+      var r = rng(42);
+      for (var i=0;i<1150;i++){
+        var arm = i % 3;
+        var rad = 0.30 + 0.70 * Math.pow(r(), 1.15);
+        var ang = rad * 4.4 + arm * (Math.PI * 2 / 3) + (r()-0.5) * 0.55 * (1-rad*0.5);
+        galaxyPts.push({ rad:rad, ang:ang, sz:0.6 + r()*1.7, tw:r()*Math.PI*2 });
+      }
+    })();
+    var bgStars = [];
+    (function(){ var r = rng(7); for (var i=0;i<170;i++) bgStars.push({ x:r(), y:r(), sz:0.5+r()*1.3, tw:r()*Math.PI*2 }); })();
+
+    var rot = 0.6, tilt = 0.42, orbitT = 0;
+    var cam = { x:0, y:0, s:1, tx:0, ty:0, ts:1 };
+    var proj = {};   // planet id -> {x,y,r,z}
+    var hoverId = null;
+
+    function orbitUnit(){
+      var u = Math.min(W, H) * 0.36;
+      var ux = (W / 2 - 30) / (1.21 * 1.18);
+      var uy = (H / 2 - 44) / (1.21 * 0.60 * 1.18);
+      return Math.max(38, Math.min(u, ux, uy));
+    }
+    function sizeScale(){
+      var base = Math.min(W, H) * 0.36;
+      if (!base) return 1;
+      return Math.max(0.5, Math.min(1, orbitUnit() / base));
+    }
+    function planetPos(p, idx){
+      var R = orbitUnit() * p.orbit;
+      var a = p.baseA + orbitT;
+      var x = Math.cos(a) * R;
+      var z = Math.sin(a) * R;
+      var y = Math.sin(a) * R * tilt;
+      var persp = 620 / (620 + z * 0.55);
+      return { wx:x, wy:y, z:z, persp:persp, R:R };
+    }
+    PLANETS.forEach(function(p, i){ p.baseA = (i / PLANETS.length) * Math.PI * 2; });
+
+    function drawOrb(cx, cy, t){
+      var breathe = 1 + Math.sin(t * (jarvisState==="thinking" ? 5.2 : 1.6)) * (jarvisState==="idle" ? 0.03 : 0.055);
+      var R = (Math.min(W, H) * 0.085 * sizeScale() + 16 * sizeScale()) * breathe;
+      // glow
+      var g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 3.1);
+      g.addColorStop(0, "rgba(255,196,77,.34)");
+      g.addColorStop(0.45, "rgba(255,170,60,.10)");
+      g.addColorStop(1, "rgba(255,170,60,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 3.1, 0, Math.PI * 2); ctx.fill();
+      // rotating dashed rings
+      ctx.save();
+      ctx.strokeStyle = "rgba(63,224,255,.55)"; ctx.lineWidth = 1.4;
+      ctx.setLineDash([26, 15]); ctx.lineDashOffset = -t * (jarvisState==="thinking" ? 60 : 16);
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.42, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,196,77,.5)";
+      ctx.setLineDash([6, 11]); ctx.lineDashOffset = t * 22;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.68, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      // sphere
+      var sg = ctx.createRadialGradient(cx - R*0.35, cy - R*0.4, R*0.15, cx, cy, R);
+      sg.addColorStop(0, "#fff3cf"); sg.addColorStop(0.35, "#ffd97a");
+      sg.addColorStop(0.75, "#f5a623"); sg.addColorStop(1, "#b96f12");
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      // inner arcs (Jarvis core)
+      ctx.save();
+      ctx.strokeStyle = "rgba(120,60,0,.35)"; ctx.lineWidth = 2;
+      for (var k=0;k<3;k++){
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * (0.36 + k*0.2), t * (0.7 + k*0.35) + k*2.1, t * (0.7 + k*0.35) + k*2.1 + 2.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return R;
+    }
+
+    // 鑽進一顆星之後，它本人變成中心的大星球（用它自己的顏色）
+    function drawNodeOrb(cx, cy, node, t){
+      var breathe = 1 + Math.sin(t * 1.6) * 0.03;
+      var R = (Math.min(W, H) * 0.085 * sizeScale() + 16 * sizeScale()) * 1.12 * breathe;
+      var g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 3.1);
+      g.addColorStop(0, node.color + "59");
+      g.addColorStop(0.45, node.color + "1f");
+      g.addColorStop(1, node.color + "00");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 3.1, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.strokeStyle = "rgba(234,244,255,.45)"; ctx.lineWidth = 1.4;
+      ctx.setLineDash([26, 15]); ctx.lineDashOffset = -t * 16;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.42, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = node.color + "aa";
+      ctx.setLineDash([6, 11]); ctx.lineDashOffset = t * 22;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.68, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      var sg = ctx.createRadialGradient(cx - R*0.35, cy - R*0.4, R*0.15, cx, cy, R);
+      sg.addColorStop(0, "#ffffff");
+      sg.addColorStop(0.3, node.color);
+      sg.addColorStop(1, shade(node.color, 0.45));
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      return R;
+    }
+
+    function drawGalaxy(t){
+      var cx = W/2, cy = H/2;
+      ctx.save();
+      bgStars.forEach(function(s){
+        var a = 0.35 + 0.3 * Math.sin(t*1.3 + s.tw);
+        ctx.fillStyle = "rgba(200,230,255," + a.toFixed(3) + ")";
+        ctx.fillRect(s.x * W, s.y * H, s.sz, s.sz);
+      });
+      var maxR = Math.max(W, H) * 0.62;
+      galaxyPts.forEach(function(p){
+        var ang = p.ang + rot * 0.35 + (reduced ? 0 : t * 0.008);
+        var rad = p.rad * maxR;
+        var x = cx + Math.cos(ang) * rad;
+        var y = cy + Math.sin(ang) * rad * 0.62;
+        if (x < -4 || x > W+4 || y < -4 || y > H+4) return;
+        var warm = 1 - p.rad;
+        var col = warm > 0.55 ? "255,205,130" : (warm > 0.28 ? "190,215,255" : "110,200,255");
+        var a = 0.16 + 0.4 * (1 - p.rad) + 0.12 * Math.sin(t*2 + p.tw);
+        if (p.rad < 0.48) a *= 0.5;
+        ctx.fillStyle = "rgba(" + col + "," + Math.max(0.05, a).toFixed(3) + ")";
+        ctx.beginPath(); ctx.arc(x, y, p.sz, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawGalaxyMode(t){
+      drawGalaxy(t);
+      var cx = W/2 + cam.x * cam.s, cy = H/2 + cam.y * cam.s;
+      var centerNode = currentContainer();
+      proj = {};
+
+      // orbit ellipse（畫目前這一層每個孩子的軌道）
+      ctx.save();
+      ctx.strokeStyle = "rgba(120,200,255,.20)"; ctx.lineWidth = 1;
+      viewNodes.forEach(function(p){
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, orbitUnit()*p.orbit*cam.s, orbitUnit()*p.orbit*tilt*cam.s, 0, 0, Math.PI*2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // compute projections（鑽進下一層時，孩子由小放大長出來）
+      var ease = 1 - Math.pow(1 - viewT, 3);
+      var list = viewNodes.map(function(p, i){
+        var pp = planetPos(p, i);
+        var sx = cx + pp.wx * pp.persp * cam.s;
+        var sy = cy + pp.wy * pp.persp * cam.s;
+        var rr = p.size * pp.persp * cam.s * sizeScale() * (hoverId===p.id ? 1.15 : 1) * (0.55 + 0.45 * ease);
+        proj[p.id] = { x:sx, y:sy, r:rr, z:pp.z, wx:pp.wx, wy:pp.wy, persp:pp.persp };
+        return { p:p, z:pp.z };
+      });
+
+      function alphaFor(p){
+        var a = 0.25 + 0.75 * ease;
+        if (hoverId && p.id !== hoverId) a *= 0.8;
+        return a;
+      }
+      var labelJobs = [];
+      // 點開一個項目看內容時，從中心拉一條枝幹線過去（樹狀圖的枝）
+      if (leafSel && proj[leafSel]){
+        var lp = proj[leafSel];
+        ctx.save();
+        ctx.strokeStyle = (NODEMAP[leafSel] ? NODEMAP[leafSel].color : "#ffc44d") + "cc";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(lp.x, lp.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPlanet(p){
+        var pr = proj[p.id];
+        var a = alphaFor(p);
+        ctx.save();
+        ctx.globalAlpha = a;
+        if (p.id === leafSel || p.id === hoverId){
+          ctx.strokeStyle = "rgba(255,196,77,.9)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r + 9 + Math.sin(t*3)*2, 0, Math.PI*2); ctx.stroke();
+        }
+        var g = ctx.createRadialGradient(pr.x - pr.r*0.35, pr.y - pr.r*0.4, pr.r*0.15, pr.x, pr.y, pr.r);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.25, p.color);
+        g.addColorStop(1, shade(p.color, 0.45));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI*2); ctx.fill();
+        if (p.ring){
+          ctx.strokeStyle = p.color + "bb"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(pr.x, pr.y, pr.r*1.55, pr.r*0.5, -0.35, 0, Math.PI*2); ctx.stroke();
+        }
+        if (p.kids){
+          // 底下還有下一層的星，外面多一圈虛線，一看就知道點了會再往下長
+          ctx.strokeStyle = "rgba(234,244,255,.55)"; ctx.lineWidth = 1;
+          ctx.setLineDash([3, 5]);
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r + 5, 0, Math.PI*2); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        labelJobs.push({ name:p.name, x:pr.x, y:pr.y + pr.r + 7, a:a });
+        ctx.restore();
+      }
+      list.filter(function(o){ return o.z < 0; }).forEach(function(o){ drawPlanet(o.p); });
+      var orbR = centerNode ? drawNodeOrb(cx, cy, centerNode, t) : drawOrb(cx, cy, t);
+      centerHitR = orbR;
+      list.filter(function(o){ return o.z >= 0; }).forEach(function(o){ drawPlanet(o.p); });
+
+      // 標籤最後統一畫（永遠在最上層，不被星球蓋住）＋自動錯開不重疊＋夾回畫面內
+      var fontPx = W < 640 ? 12 : 13.5;
+      ctx.font = "700 " + fontPx + "px 'Noto Sans TC', sans-serif";
+      var boxes = labelJobs.map(function(j){
+        var tw = ctx.measureText(j.name).width;
+        var w = tw + 14, h = fontPx + 8;
+        var x = Math.max(w/2 + 4, Math.min(W - w/2 - 4, j.x));
+        return { name:j.name, x:x, top:j.y - 2, w:w, h:h, a:j.a };
+      });
+      boxes.sort(function(m, n){ return m.top - n.top; });
+      for (var pass = 0; pass < 3; pass++){
+        for (var bi = 0; bi < boxes.length; bi++){
+          for (var bj = 0; bj < boxes.length; bj++){
+            if (bi === bj) continue;
+            var A = boxes[bi], B = boxes[bj];
+            if (Math.abs(A.x - B.x) < (A.w + B.w) / 2 && Math.abs(A.top - B.top) < A.h && A.top >= B.top){
+              A.top = B.top + A.h + 3;
+            }
+          }
+        }
+      }
+      boxes.forEach(function(b){
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.4, b.a);
+        pillLabel(b.name, b.x, b.top + 2, fontPx);
+        ctx.restore();
+      });
+      ctx.save();
+      pillLabel(centerNode ? centerNode.name : "大樹教練", cx, cy - orbR - 26, W < 640 ? 12.5 : 14);
+      ctx.restore();
+      if (centerNode){
+        ctx.save();
+        ctx.fillStyle = "rgba(157,184,204,.95)";
+        ctx.font = "500 12px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillText("點中間這顆，回上一層", cx, cy + orbR + 10);
+        ctx.restore();
+      }
+    }
+
+    function pillLabel(text, x, y, fontPx){
+      ctx.font = "700 " + fontPx + "px 'Noto Sans TC', sans-serif";
+      var tw = ctx.measureText(text).width;
+      ctx.fillStyle = "rgba(3,9,18,.68)";
+      var bx = x - tw/2 - 7, by = y - 2, bw = tw + 14, bh = fontPx + 8, br = 7;
+      ctx.beginPath();
+      ctx.moveTo(bx + br, by);
+      ctx.arcTo(bx + bw, by, bx + bw, by + bh, br);
+      ctx.arcTo(bx + bw, by + bh, bx, by + bh, br);
+      ctx.arcTo(bx, by + bh, bx, by, br);
+      ctx.arcTo(bx, by, bx + bw, by, br);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(234,244,255,.97)";
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(text, x, y);
+    }
+    function shade(hex, f){
+      var n = parseInt(hex.slice(1), 16);
+      var r = Math.round(((n>>16)&255)*f), g = Math.round(((n>>8)&255)*f), b = Math.round((n&255)*f);
+      return "rgb(" + r + "," + g + "," + b + ")";
+    }
+
+    /* ================= memory star map ================= */
+    var memNodes = [], memLinks = [];
+    function buildMemoryNodes(){
+      if (!W) return;
+      memNodes = []; memLinks = [];
+      var r = rng(2026);
+      var cx = W/2, cy = H/2;
+      var hubR = Math.min(W, H) * 0.27;
+      MEM_CATS.forEach(function(c, ci){
+        var ha = -Math.PI/2 + ci * (Math.PI*2 / MEM_CATS.length) + 0.5;
+        var hx = cx + Math.cos(ha) * hubR, hy = cy + Math.sin(ha) * hubR * 0.78;
+        var hub = { id:"hub-"+c.id, cat:c.id, hub:true, x:hx, y:hy, bx:hx, by:hy, r:13 + Math.sqrt(c.count)*0.55, ph:r()*6.28 };
+        memNodes.push(hub);
+        var n = Math.round(10 + Math.sqrt(c.count) * 2.1);
+        for (var i=0;i<n;i++){
+          var a = r() * Math.PI * 2, d = 26 + r() * Math.min(W,H) * 0.16;
+          var node = { id:c.id+"-"+i, cat:c.id, hub:false,
+            x:hx + Math.cos(a)*d, y:hy + Math.sin(a)*d*0.8,
+            bx:hx + Math.cos(a)*d, by:hy + Math.sin(a)*d*0.8,
+            r:2.2 + r()*2.6, ph:r()*6.28 };
+          memNodes.push(node);
+          memLinks.push([hub, node]);
+          if (i > 0 && r() > 0.72) memLinks.push([node, memNodes[memNodes.length-2]]);
+        }
+      });
+      // SSD demo set: deterministic 14 nodes lit by searching SSD (現行版實測行為)
+      var pool = memNodes.filter(function(n){ return !n.hub; });
+      var rr = rng(99); var picked = {};
+      while (Object.keys(picked).length < 14 && pool.length){
+        picked[Math.floor(rr()*pool.length)] = true;
+      }
+      Object.keys(picked).forEach(function(k){ pool[Number(k)].ssd = true; });
+    }
+    function memNodeAlpha(n){
+      if (memHidden[n.cat]) return 0;
+      if (!memFocus) return n.hub ? 1 : 0.85;
+      if (memFocus === "ssd") return n.ssd ? 1 : 0.13;
+      return n.cat === memFocus ? 1 : 0.13;
+    }
+    function drawMemoryMode(t){
+      drawGalaxy(t);
+      ctx.save();
+      memLinks.forEach(function(lk){
+        var a = Math.min(memNodeAlpha(lk[0]), memNodeAlpha(lk[1]));
+        if (a <= 0) return;
+        ctx.strokeStyle = "rgba(140,200,255," + (0.14*a).toFixed(3) + ")";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(lk[0].x, lk[0].y); ctx.lineTo(lk[1].x, lk[1].y); ctx.stroke();
+      });
+      memNodes.forEach(function(n){
+        var a = memNodeAlpha(n);
+        if (a <= 0) return;
+        var c = catById(n.cat);
+        var fx = n.bx + Math.sin(t*0.6 + n.ph) * 3;
+        var fy = n.by + Math.cos(t*0.5 + n.ph) * 3;
+        n.x = fx; n.y = fy;
+        ctx.globalAlpha = a;
+        if (n.hub){
+          var g = ctx.createRadialGradient(fx-4, fy-4, 2, fx, fy, n.r*2.6);
+          g.addColorStop(0, c.color + "55"); g.addColorStop(1, c.color + "00");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(fx, fy, n.r*2.6, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = c.color;
+          ctx.beginPath(); ctx.arc(fx, fy, n.r, 0, Math.PI*2); ctx.fill();
+          pillLabel(c.name + " " + c.count, fx, fy + n.r + 6, 14);
+        } else {
+          ctx.fillStyle = c.color;
+          ctx.beginPath(); ctx.arc(fx, fy, n.r, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      });
+      ctx.restore();
+    }
+
+    var lastTs = 0;
+    function frame(ts){
+      var t = ts / 1000;
+      var dt = Math.min(0.05, t - (lastTs || t)); lastTs = t;
+      if (!reduced) orbitT += dt * (jarvisState==="thinking" ? 0.14 : 0.045);
+      // 中心永遠是目前這一層的父節點，鏡頭不移動，靠轉場讓孩子長出來
+      cam.tx = 0; cam.ty = 0; cam.ts = 1;
+      if (viewT < 1) viewT = Math.min(1, viewT + dt * 2.4);
+      cam.x += (cam.tx - cam.x) * 0.06;
+      cam.y += (cam.ty - cam.y) * 0.06;
+      cam.s += (cam.ts - cam.s) * 0.06;
+      ctx.clearRect(0, 0, W, H);
+      if (mode === "galaxy") drawGalaxyMode(t); else drawMemoryMode(t);
+      requestAnimationFrame(frame);
+    }
+
+    /* ================= panel rendering ================= */
+    var panel = byId("panel");
+    function stageStatsHTML(){
+      if (mode === "galaxy"){
+        return '<span class="stat-chip"><b class="num">8</b>顆星球</span>' +
+               '<span class="stat-chip"><b class="num">553</b>件作品</span>' +
+               '<span class="stat-chip"><b class="num">853</b>篇記憶</span>' +
+               '<span class="stat-chip"><b class="num">826</b>條連結</span>';
+      }
+      return '<span class="stat-chip"><b class="num">853</b>篇記憶</span>' +
+             '<span class="stat-chip"><b class="num">826</b>條連結</span>' +
+             '<span class="stat-chip"><b class="num">4</b>大分類</span>';
+    }
+    function askHTML(){
+      return '<div class="ask">' +
+        '<div class="ask-title">問賈維斯 <span class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>' +
+        '<div class="ask-reply" id="askReply"></div>' +
+        '<form class="ask-form" id="askForm" data-works-form="jarvis-planet">' +
+          '<input name="extra1" id="askInput" type="text" placeholder="例：作品有多少？記憶有幾篇？" aria-label="問賈維斯" />' +
+          '<button type="submit">問</button>' +
+        '</form>' +
+        '<div class="quick-q">' +
+          '<button type="button" data-q="作品有多少？">作品有多少？</button>' +
+          '<button type="button" data-q="記憶有幾篇？">記憶有幾篇？</button>' +
+          '<button type="button" data-q="帶我去大樹小講">帶我去大樹小講</button>' +
+          '<button type="button" data-q="BNI 是什麼？">BNI 是什麼？</button>' +
+        '</div>' +
+      '</div>';
+    }
+    function bindAsk(){
+      var form = byId("askForm");
+      if (!form) return;
+      form.addEventListener("submit", function(e){
+        e.preventDefault();
+        var q = byId("askInput").value.trim();
+        if (q) answerJarvis(q);
+      });
+      var btns = panel.querySelectorAll(".quick-q button");
+      for (var i=0;i<btns.length;i++){
+        btns[i].addEventListener("click", function(){ answerJarvis(this.getAttribute("data-q")); });
+      }
+    }
+    function renderPanel(){
+      byId("stageStats").innerHTML = stageStatsHTML();
+      var html = "";
+      if (mode === "galaxy"){
+        var crumbs = esc(pathNames().join(" › "));
+        var cont = currentContainer();
+        if (leafSel && NODEMAP[leafSel]){
+          var lf = NODEMAP[leafSel];
+          html += '<button class="back-btn" id="backBtn" type="button">← 回上一層</button>';
+          html += '<div class="crumb-line">' + crumbs + '</div>';
+          html += '<span class="tag-pill"><i style="background:' + lf.color + '"></i>' + esc(cont ? cont.name : "星系總覽") + '</span>';
+          html += '<h2>' + esc(lf.name) + '</h2>';
+          html += '<p>' + esc(lf.desc) + '</p>';
+          if (lf.id === "green") html += '<div class="note-box">這顆星還沒命名。教練給它一個名字，我就把它正式點亮。</div>';
+          if (lf.stats){
+            html += '<div class="stat-table">';
+            lf.stats.forEach(function(s){ html += '<div class="stat-row"><span>' + esc(s[0]) + '</span><b>' + esc(s[1]) + '</b></div>'; });
+            html += '</div>';
+          }
+          if (lf.url) html += '<a class="open-link" href="' + lf.url + '" target="_blank" rel="noopener">開啟這個網頁 ↗</a>';
+          html += '<p class="foot-note">這是這條枝的最末端，沒有下一層了。點畫面中間那顆星，或按「回上一層」，就回到上一層。</p>';
+        } else if (cont){
+          html += '<button class="back-btn" id="backBtn" type="button">← 回上一層</button>';
+          if (viewPath.length > 1) html += '<button class="back-btn" id="rootBtn" type="button">回星系總覽</button>';
+          html += '<div class="crumb-line">' + crumbs + '</div>';
+          html += '<span class="tag-pill"><i style="background:' + cont.color + '"></i>' + esc(cont.tag || "下一層") + '</span>';
+          html += '<h2>' + esc(cont.name) + '</h2>';
+          html += '<p>' + esc(cont.desc) + '</p>';
+          if (cont.stats){
+            html += '<div class="stat-table">';
+            cont.stats.forEach(function(s){ html += '<div class="stat-row"><span>' + esc(s[0]) + '</span><b>' + esc(s[1]) + '</b></div>'; });
+            html += '</div>';
+          }
+          html += '<h3>圍著它轉的（點了再往下長）</h3><div class="planet-list">';
+          (cont.kids || []).forEach(function(n){
+            html += '<button class="planet-row" type="button" data-' + (n.kids ? 'enter' : 'leaf') + '="' + n.id + '">' +
+              '<span class="dot" style="background:' + n.color + ';box-shadow:0 0 9px ' + n.color + '"></span>' +
+              '<span class="p-main"><span class="p-name">' + esc(n.name) + '</span><br><span class="p-tag">' + (n.kids ? "底下還有 " + n.kids.length + " 個" : esc(n.desc)) + '</span></span>' +
+              '<span class="chev">›</span></button>';
+          });
+          html += '</div>';
+          if (cont.rel && cont.rel.length){
+            html += '<h3>相連的星球</h3><div class="rel-chips">';
+            cont.rel.forEach(function(rid){
+              var rp = planetById(rid);
+              html += '<button class="rel-chip" type="button" data-fly="' + rid + '"><i style="background:' + rp.color + '"></i>' + esc(rp.name) + '</button>';
+            });
+            html += '</div>';
+          }
+          html += '<p class="foot-note">跟樹狀圖一樣：一層一層往下走。點畫面中間那顆星，就回上一層。</p>';
+        } else {
+          html += '<h2>星系總覽</h2>';
+          html += '<p>八顆星繞著大樹教練運轉。點任何一顆星，它會變成中間那顆，它底下的項目圍著它轉；再點中間那顆，就回上一層。跟樹狀結構圖一樣，一層一層往下走。用上面的搜尋打關鍵字也一樣，打「小講」「找人」「分會」就會跳出來。</p>';
+          html += '<div class="planet-list">';
+          PLANETS.forEach(function(p){
+            html += '<button class="planet-row" type="button" data-fly="' + p.id + '">' +
+              '<span class="dot" style="background:' + p.color + ';box-shadow:0 0 9px ' + p.color + '"></span>' +
+              '<span class="p-main"><span class="p-name">' + esc(p.name) + '</span><br><span class="p-tag">' + esc(p.tag) + (p.kids ? "・底下 " + p.kids.length + " 個項目" : "") + '</span></span>' +
+              '<span class="chev">›</span></button>';
+          });
+          html += '</div>';
+        }
+      } else {
+        html += '<h2>軍師記憶星圖</h2>';
+        html += '<p>853 篇記憶、826 條連結，分成四群。點分類可以只亮那一群；在搜尋框打 SSD，會亮起 14 篇相關記憶，其他變暗，跟現行版一樣的找法。</p>';
+        html += '<div class="planet-list">';
+        MEM_CATS.forEach(function(c){
+          var off = !!memHidden[c.id];
+          html += '<button class="cat-row' + (off ? " off" : "") + '" type="button" data-cat="' + c.id + '">' +
+            '<span class="dot" style="background:' + c.color + ';box-shadow:0 0 9px ' + c.color + '"></span>' +
+            '<span class="p-main"><span class="p-name">' + esc(c.name) + '</span><br><span class="p-tag">' + c.count + ' 篇</span></span>' +
+            '<span class="eye">' + (off ? "已隱藏" : "顯示中") + '</span></button>';
+        });
+        html += '</div>';
+        if (memFocus && memFocus !== "ssd"){
+          var fc = catById(memFocus);
+          html += '<span class="tag-pill"><i style="background:' + fc.color + '"></i>正在看這一群</span>';
+          html += '<p>' + esc(fc.desc) + '</p>';
+          html += '<button class="back-btn" id="memAllBtn" type="button">← 看全部記憶</button>';
+        }
+        if (memFocus === "ssd"){
+          html += '<div class="note-box">搜尋「SSD」亮起了 <b>14 篇</b>記憶，其餘已變暗。清除搜尋就會全部回來。</div>';
+          html += '<button class="back-btn" id="memAllBtn" type="button">← 看全部記憶</button>';
+        }
+        html += '<p class="foot-note">分類列點第一下是聚焦、點右側狀態可以隱藏／恢復該群，跟現行版記憶頁的操作一致。</p>';
+      }
+      html += askHTML();
+      panel.innerHTML = html;
+      bindAsk();
+      var back = byId("backBtn");
+      if (back) back.addEventListener("click", goUp);
+      var rootB = byId("rootBtn");
+      if (rootB) rootB.addEventListener("click", resetView);
+      var enterBtns = panel.querySelectorAll("[data-enter]");
+      for (var ei=0;ei<enterBtns.length;ei++) enterBtns[ei].addEventListener("click", function(){ flyTo(this.getAttribute("data-enter")); });
+      var leafBtns = panel.querySelectorAll("[data-leaf]");
+      for (var li=0;li<leafBtns.length;li++) leafBtns[li].addEventListener("click", function(){ selectLeaf(this.getAttribute("data-leaf")); });
+      var mall = byId("memAllBtn");
+      if (mall) mall.addEventListener("click", function(){ memFocus = null; hideMemBanner(); renderPanel(); });
+      var flyBtns = panel.querySelectorAll("[data-fly]");
+      for (var i=0;i<flyBtns.length;i++) flyBtns[i].addEventListener("click", function(){ flyTo(this.getAttribute("data-fly")); });
+      var catBtns = panel.querySelectorAll("[data-cat]");
+      for (var j=0;j<catBtns.length;j++) catBtns[j].addEventListener("click", function(){
+        var cid = this.getAttribute("data-cat");
+        if (memFocus === cid){ memHidden[cid] = !memHidden[cid]; if (memHidden[cid]) memFocus = null; }
+        else memFocus = cid;
+        renderPanel();
+      });
+      setState(jarvisState);
+    }
+
+    /* ================= navigation actions ================= */
+    function pushRecent(item){
+      recents = recents.filter(function(r){ return r.id !== item.id || r.kind !== item.kind; });
+      recents.unshift(item);
+      if (recents.length > 5) recents.length = 5;
+    }
+    function setupView(){
+      var c = currentContainer();
+      viewNodes = c ? (c.kids || []) : PLANETS;
+      viewNodes.forEach(function(n, i){
+        if (n.baseA === undefined) n.baseA = (i / Math.max(1, viewNodes.length)) * Math.PI * 2 + viewPath.length * 0.6;
+        if (!n.orbit) n.orbit = 0.8 + (i % 3) * 0.17;
+        if (!n.size) n.size = n.depth >= 3 ? 13 : 16;
+      });
+      proj = {};
+    }
+    function flyTo(id){
+      var n = NODEMAP[id];
+      if (!n) return;
+      if (mode !== "galaxy") setMode("galaxy");
+      if (n.kids){ viewPath = NODEPATH[id].slice(); leafSel = null; }
+      else { viewPath = NODEPATH[id].slice(0, -1); leafSel = id; }
+      selected = null;
+      viewT = 0;
+      setupView();
+      var si = null;
+      SEARCH_ITEMS.forEach(function(x){ if (x.id === id && si === null) si = x; });
+      if (si) pushRecent(si);
+      setState("thinking", "賈維斯・飛行中");
+      renderPanel();
+      setTimeout(function(){ setState("idle"); }, 950);
+    }
+    function selectLeaf(id){
+      leafSel = id;
+      renderPanel();
+    }
+    function goUp(){
+      if (mode !== "galaxy") return;
+      if (leafSel){ leafSel = null; renderPanel(); return; }
+      if (viewPath.length){ viewPath.pop(); viewT = 0; setupView(); renderPanel(); }
+    }
+    function resetView(){
+      // 回總覽要同時清掉搜尋字與面板殘留（現行版的已知問題，升級版直接修掉）
+      selected = null;
+      viewPath = [];
+      leafSel = null;
+      setupView();
+      memFocus = null;
+      var inp = byId("searchInput");
+      inp.value = "";
+      hideResults(); hideMemBanner();
+      setState("idle");
+      renderPanel();
+    }
+    function setMode(m){
+      mode = m;
+      byId("modeGalaxy").className = m === "galaxy" ? "on" : "";
+      byId("modeMemory").className = m === "memory" ? "on" : "";
+      byId("stageHint").textContent = m === "galaxy" ? "點一顆星：它變中間，底下的圍著它轉・點中間那顆回上一層・拖曳旋轉" : "點右邊分類聚焦一群記憶・搜尋 SSD 亮起 14 篇";
+      if (m === "memory") buildMemoryNodes();
+      renderPanel();
+    }
+    byId("modeGalaxy").addEventListener("click", function(){ setMode("galaxy"); });
+    byId("modeMemory").addEventListener("click", function(){ setMode("memory"); });
+
+    function openItem(item){
+      pushRecent(item);
+      hideResults();
+      if (item.kind === "planet" || item.kind === "node"){ flyTo(item.id); return; }
+      if (item.kind === "memcat"){
+        setMode("memory"); memFocus = item.id; hideMemBanner(); renderPanel(); return;
+      }
+      if (item.kind === "mode"){
+        setMode("memory"); memFocus = null; renderPanel(); return;
+      }
+      if (item.kind === "link"){ window.open(LIVE_URL, "_blank"); return; }
+    }
+
+    /* ================= search UI ================= */
+    var searchInput = byId("searchInput");
+    var resultsBox = byId("results");
+    var activeIdx = 0, currentResults = [];
+
+    function hideResults(){ resultsBox.hidden = true; }
+    function showMemBanner(html){
+      var b = byId("memBanner");
+      b.innerHTML = html; b.hidden = false;
+    }
+    function hideMemBanner(){ byId("memBanner").hidden = true; }
+
+    function renderResults(){
+      var q = searchInput.value.trim();
+      if (!q){
+        if (!recents.length){ hideResults(); return; }
+        var html = '<div class="results-label">最近去過的星</div>';
+        recents.forEach(function(it, i){
+          html += resultHTML(it, i, false);
+        });
+        resultsBox.innerHTML = html;
+        resultsBox.hidden = false;
+        currentResults = recents.map(function(it){ return { item:it }; });
+        activeIdx = 0; markActive();
+        return;
+      }
+      // memory-mode special: SSD
+      if (mode === "memory" && q.toUpperCase() === "SSD"){
+        currentResults = [];
+        resultsBox.innerHTML = '<div class="no-result">已在星圖上亮起 <b style="color:var(--gold)">14 篇</b>跟 SSD 有關的記憶，其餘變暗。按 Esc 或清除搜尋就會全部回來。</div>';
+        resultsBox.hidden = false;
+        return;
+      }
+      var found = searchAll(q);
+      currentResults = found;
+      if (!found.length){
+        resultsBox.innerHTML = '<div class="no-result">找不到「' + esc(q) + '」。換個說法試試：小講、找人、作品、協會、記憶，或打拼音開頭也可以（例：dsxj）。</div>';
+        resultsBox.hidden = false;
+        return;
+      }
+      var html2 = "";
+      found.forEach(function(f, i){ html2 += resultHTML(f.item, i, i === 0); });
+      resultsBox.innerHTML = html2;
+      resultsBox.hidden = false;
+      activeIdx = 0; markActive();
+    }
+    function resultHTML(item, i, top){
+      return '<button type="button" class="result' + (top ? " top-hit" : "") + '" data-idx="' + i + '">' +
+        '<span class="dot" style="background:' + item.color + ';box-shadow:0 0 9px ' + item.color + '"></span>' +
+        '<span class="r-main"><span class="r-name">' + esc(item.name) + '</span><br><span class="r-sub">' + esc(item.sub) + '</span></span>' +
+        (top ? '<span class="top-badge">最相關</span>' : '<span class="r-type">' + (item.kind==="planet" ? "星球" : item.kind==="node" ? "項目" : item.kind==="memcat" ? "記憶" : item.kind==="mode" ? "星圖" : "連結") + '</span>') +
+      '</button>';
+    }
+    function markActive(){
+      var btns = resultsBox.querySelectorAll(".result");
+      for (var i=0;i<btns.length;i++){
+        if (i === activeIdx) btns[i].classList.add("active"); else btns[i].classList.remove("active");
+      }
+    }
+    resultsBox.addEventListener("click", function(e){
+      var btn = e.target.closest(".result");
+      if (!btn) return;
+      var f = currentResults[Number(btn.getAttribute("data-idx"))];
+      if (f) openItem(f.item);
+    });
+    searchInput.addEventListener("input", function(){
+      var q = searchInput.value.trim();
+      if (mode === "memory"){
+        if (q.toUpperCase() === "SSD"){
+          memFocus = "ssd";
+          showMemBanner('搜尋「SSD」・亮起 <b>14 篇</b>記憶，其餘變暗');
+          renderPanel();
+        } else if (memFocus === "ssd"){
+          memFocus = null; hideMemBanner(); renderPanel();
+        } else if (q){
+          var found = searchAll(q);
+          var catHit = null;
+          for (var i=0;i<found.length;i++) if (found[i].item.kind === "memcat"){ catHit = found[i].item.id; break; }
+          if (catHit && memFocus !== catHit){ memFocus = catHit; renderPanel(); }
+        }
+      } else if (q){
+        setState("thinking");
+      } else if (jarvisState === "thinking"){
+        setState("idle");
+      }
+      renderResults();
+    });
+    searchInput.addEventListener("focus", renderResults);
+    searchInput.addEventListener("keydown", function(e){
+      if (e.key === "ArrowDown"){ e.preventDefault(); activeIdx = Math.min(activeIdx + 1, currentResults.length - 1); markActive(); }
+      else if (e.key === "ArrowUp"){ e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); markActive(); }
+      else if (e.key === "Enter"){
+        var f = currentResults[activeIdx] || currentResults[0];
+        if (f) openItem(f.item);
+      }
+      else if (e.key === "Escape"){ resetView(); searchInput.blur(); }
+    });
+    document.addEventListener("keydown", function(e){
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+        e.preventDefault(); searchInput.focus(); searchInput.select();
+      }
+      else if (e.key === "Escape" && document.activeElement !== searchInput){ goUp(); }
+    });
+    document.addEventListener("click", function(e){
+      if (!e.target.closest(".search-wrap")) hideResults();
+    });
+
+    /* ================= ask jarvis ================= */
+    var typeTimer = null;
+    function speak(text){
+      setState("speaking");
+      var box = byId("askReply");
+      if (!box) return;
+      if (reduced){ box.textContent = text; setTimeout(function(){ setState("idle"); }, 600); return; }
+      var i = 0; box.textContent = "";
+      clearInterval(typeTimer);
+      typeTimer = setInterval(function(){
+        i++;
+        box.textContent = text.slice(0, i);
+        if (i >= text.length){ clearInterval(typeTimer); setTimeout(function(){ setState("idle"); }, 700); }
+      }, 24);
+    }
+    function answerJarvis(q){
+      setState("thinking");
+      setTimeout(function(){
+        var found = searchAll(q);
+        // direct fly commands
+        for (var i=0;i<found.length;i++){
+          if ((found[i].item.kind === "planet" || found[i].item.kind === "node") && (q.indexOf("去") >= 0 || q.indexOf("帶我") >= 0 || q.indexOf("打開") >= 0)){
+            flyTo(found[i].item.id);
+            speak("好，帶你去「" + found[i].item.name + "」。");
+            return;
+          }
+        }
+        if (q.indexOf("作品") >= 0 && (q.indexOf("多少") >= 0 || q.indexOf("幾") >= 0)){
+          speak("全部作品星球收了 553 件作品，是星系裡最大的一顆。點它就能飛過去看。");
+          return;
+        }
+        if (q.indexOf("記憶") >= 0 && (q.indexOf("幾") >= 0 || q.indexOf("多少") >= 0)){
+          speak("軍師記憶星圖共有 853 篇記憶、826 條連結：教練糾正 373 篇、重要的知識 339 篇、執行中專案 126 篇、關於我 15 篇。切到「記憶星圖」就能看。");
+          return;
+        }
+        if (q.indexOf("SSD") >= 0 || q.toUpperCase().indexOf("SSD") >= 0){
+          setMode("memory"); memFocus = "ssd";
+          showMemBanner('搜尋「SSD」・亮起 <b>14 篇</b>記憶，其餘變暗');
+          renderPanel();
+          speak("找到了，跟 SSD 有關的 14 篇記憶已經在星圖上亮起來，其他的先變暗給你看清楚。");
+          return;
+        }
+        if (found.length && found[0].item.kind === "node"){
+          var nd = NODEMAP[found[0].item.id];
+          speak("你說的應該是「" + nd.name + "」：" + nd.desc);
+          return;
+        }
+        if (found.length && found[0].item.kind === "planet"){
+          var p = planetById(found[0].item.id);
+          speak("你說的應該是「" + p.name + "」：" + p.desc);
+          return;
+        }
+        if (found.length && found[0].item.kind === "memcat"){
+          var c = catById(found[0].item.id);
+          speak("「" + c.name + "」在記憶星圖裡有 " + c.count + " 篇。" + c.desc);
+          return;
+        }
+        speak("這個我先記下。你也可以換個關鍵字，或直接點一顆星，我馬上帶你過去。");
+      }, 650);
+    }
+    byId("micBtn").addEventListener("click", function(){
+      setState("listening");
+      setTimeout(function(){
+        setState("thinking");
+        setTimeout(function(){
+          speak("我在這裡。打關鍵字，或點一顆星，我直接帶你過去，不用一層一層找。");
+          searchInput.focus();
+        }, 700);
+      }, 1300);
+    });
+
+    /* ================= canvas pointer ================= */
+    var dragging = false, dragMoved = 0, lastPX = 0, lastPY = 0, downT = 0;
+    canvas.addEventListener("pointerdown", function(e){
+      dragging = true; dragMoved = 0; lastPX = e.clientX; lastPY = e.clientY; downT = Date.now();
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", function(e){
+      var rect = canvas.getBoundingClientRect();
+      var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      if (dragging){
+        var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+        dragMoved += Math.abs(dx) + Math.abs(dy);
+        lastPX = e.clientX; lastPY = e.clientY;
+        if (mode === "galaxy"){
+          viewNodes.forEach(function(p){ p.baseA += dx * 0.005; });
+          rot += dx * 0.0022;
+          tilt = Math.max(0.26, Math.min(0.58, tilt + dy * 0.0012));
+        }
+      } else if (mode === "galaxy"){
+        hoverId = null;
+        for (var id in proj){
+          var pr = proj[id];
+          var d = Math.hypot(mx - pr.x, my - pr.y);
+          if (d < pr.r + 12){ hoverId = id; break; }
+        }
+        canvas.classList.toggle("pick", !!hoverId);
+      }
+    });
+    canvas.addEventListener("pointerup", function(e){
+      dragging = false;
+      canvas.classList.remove("dragging");
+      if (dragMoved < 6 && Date.now() - downT < 500){
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        if (mode === "galaxy"){
+          var best = null, bestD = 1e9;
+          for (var id in proj){
+            var pr = proj[id];
+            var d = Math.hypot(mx - pr.x, my - pr.y);
+            if (d < pr.r + 16 && d < bestD){ bestD = d; best = id; }
+          }
+          if (best){
+            var bn2 = NODEMAP[best];
+            if (bn2 && bn2.kids) flyTo(best);            // 有下一層：它變中心，孩子圍著它轉
+            else selectLeaf(best === leafSel ? null : best); // 最末端：打開看內容
+          }
+          else if (Math.hypot(mx - W/2, my - H/2) < centerHitR + 14 && (viewPath.length || leafSel)) goUp();
+          else if (leafSel) selectLeaf(null);
+        } else {
+          var bn = null, bd = 1e9;
+          memNodes.forEach(function(n){
+            if (!n.hub) return;
+            var d = Math.hypot(mx - n.x, my - n.y);
+            if (d < n.r + 18 && d < bd){ bd = d; bn = n.cat; }
+          });
+          if (bn){ memFocus = (memFocus === bn) ? null : bn; renderPanel(); }
+        }
+      }
+    });
+    canvas.addEventListener("pointerleave", function(){ hoverId = null; });
+
+    /* ================= init ================= */
+    resize();
+    setupView();
+    renderPanel();
+    setState("idle");
+    requestAnimationFrame(frame);
+    </script>
+  <script src="/static/works-form.js" defer></script>
+</body>
+</html>
