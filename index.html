@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>賈維斯星球升級版</title>
+    <title>賈維斯星球 Muse 版</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
@@ -331,7 +331,7 @@
       </nav>
 
       <div class="top-links">
-        <a href="https://event.bymyway.com/curated/jarvis-orb/" target="_blank" rel="noopener">現行版星球 ↗</a>
+        <a href="https://event.bymyway.com/curated/jarvis-orb/">切換到 Mac 版</a>
         <a href="https://event.bymyway.com/curated/jarvis-orb/memory/" target="_blank" rel="noopener">記憶星球 ↗</a>
       </div>
     </header>
@@ -380,7 +380,7 @@
         stats:[["用途","顧問・講師・合作媒合"]],
         aliases:["師父","教練群","顧問","講師","老師"], pin:"sfjlq", zhu:"ㄕㄈㄨˋㄐㄧㄠˋㄌㄧㄢˋㄑㄩㄣˊ", rel:["people","bni"] },
       { id:"green", name:"綠星（待命名）", color:"#7ee787", size:15, orbit:1.16, ring:false, tag:"尚未標名",
-        desc:"現行版的軌道上還有一顆綠色小球還沒標名。升級版先保留它的位置，等教練給它名字，再正式點亮。",
+        desc:"Mac 版的軌道上還有一顆綠色小球還沒標名。Muse 版先保留它的位置，等教練給它名字，再正式點亮。",
         stats:[["狀態","待命名"]],
         aliases:["綠星","綠色","小球","未命名"], pin:"lx", zhu:"ㄌㄩˋㄒㄧㄥˋ", rel:[] }
     ];
@@ -443,7 +443,8 @@
 
     /* 把整棵樹攤平：每個節點記下它從根走下來的路徑 */
     var NODEMAP = {}, NODEPATH = {};
-    (function(){
+    function reindex(){
+      NODEMAP = {}; NODEPATH = {};
       function walk(n, path, depth){
         n.depth = depth;
         NODEMAP[n.id] = n;
@@ -451,7 +452,8 @@
         (n.kids || []).forEach(function(k){ walk(k, path.concat([k.id]), depth + 1); });
       }
       PLANETS.forEach(function(p){ walk(p, [p.id], 1); });
-    })();
+    }
+    reindex();
     function nodeById(id){ return NODEMAP[id] || null; }
     function currentContainer(){ return viewPath.length ? NODEMAP[viewPath[viewPath.length - 1]] : null; }
     function pathNames(){
@@ -468,6 +470,7 @@
       { id:"me",    name:"關於我",     count:15,  color:"#4be3b0", desc:"關於教練本人的基本資料與偏好，量少但每一篇都重要。" }
     ];
     var MEM_TOTAL = 853, MEM_LINKS = 826;
+    var WORKS_N = 553;   // 讀到大樹入口資料後換成真數字（loadRealData）
     var LIVE_URL = "https://event.bymyway.com/curated/jarvis-orb/";
     var MEM_URL  = "https://event.bymyway.com/curated/jarvis-orb/memory/";
 
@@ -478,16 +481,20 @@
 
     /* ================= search index ================= */
     var SEARCH_ITEMS = [];
+    function buildSearch(){
+    SEARCH_ITEMS = [];
     PLANETS.forEach(function(p){
       SEARCH_ITEMS.push({ kind:"planet", id:p.id, name:p.name, sub:p.tag+"・點了直接飛過去", color:p.color,
         aliases:p.aliases, pin:p.pin, zhu:p.zhu });
     });
+    var seenUrl = {};
     Object.keys(NODEMAP).forEach(function(id){
       var n = NODEMAP[id];
       if (planetById(id)) return; // 八顆主星已經在上面加入
+      if (n.work){ if (seenUrl[n.url]) return; seenUrl[n.url] = 1; } // 同一件作品住在好幾顆星，搜尋只列一次
       var pathTxt = NODEPATH[id].slice(0, -1).map(function(x){ return NODEMAP[x].name; }).join(" › ");
-      SEARCH_ITEMS.push({ kind:"node", id:id, name:n.name,
-        sub:(pathTxt ? pathTxt + " › " : "") + (n.kids ? "點了進去，下一層圍著它轉" : "星球裡的項目"),
+      SEARCH_ITEMS.push({ kind:"node", id:id, name:n.name, full:n.full || "", text:((n.full || n.name) + " " + (n.desc || "") + " " + (n.url || "")).toLowerCase(),
+        sub:(pathTxt ? pathTxt + " › " : "") + (n.kids ? "點了進去，下一層圍著它轉" : n.work ? "作品・點了打開介紹" : "星球裡的項目"),
         color:n.color, aliases:[], pin:"", zhu:"" });
     });
     MEM_CATS.forEach(function(c){
@@ -496,8 +503,10 @@
     });
     SEARCH_ITEMS.push({ kind:"mode", id:"memory", name:"軍師記憶星球", sub:"853 篇記憶・826 條連結", color:"#b18cff",
       aliases:["記憶","星圖","軍師","回憶"], pin:"jsjyxq", zhu:"ㄐㄩㄣㄕㄐㄧˋㄧˋ" });
-    SEARCH_ITEMS.push({ kind:"link", id:"live", name:"現行版賈維斯星球", sub:"打開目前正在用的版本", color:"#3fe0ff",
-      aliases:["現行版","舊版","目前版本"], pin:"xxbjwxq", zhu:"" });
+    SEARCH_ITEMS.push({ kind:"link", id:"live", name:"賈維斯星球 Mac 版", sub:"切換到 Mac 版星球", color:"#3fe0ff",
+      aliases:["現行版","舊版","目前版本","mac","Mac 版"], pin:"xxbjwxq", zhu:"" });
+    }
+    buildSearch();
 
     function isSubseq(q, s){
       var i=0; q=q.toLowerCase(); s=s.toLowerCase();
@@ -516,6 +525,11 @@
       });
       if (item.pin && (item.pin.indexOf(ql) === 0)) best = Math.max(best, 72);
       if (item.zhu && item.zhu.indexOf(q) === 0) best = Math.max(best, 72);
+      if (best === 0 && item.full && item.full.toLowerCase().indexOf(ql) >= 0) best = 76;
+      if (best === 0 && item.text){
+        var terms = ql.split(/\s+/);
+        if (terms.every(function(w){ return item.text.indexOf(w) >= 0; })) best = 55;
+      }
       if (best === 0 && q.length >= 2 && isSubseq(q, item.name)) best = 45;
       if (best === 0 && ql.length >= 2 && item.pin && isSubseq(ql, item.pin)) best = 42;
       return best;
@@ -529,7 +543,7 @@
         if (s > 0) out.push({ item:it, score:s });
       });
       out.sort(function(a,b){ return b.score - a.score; });
-      return out.slice(0, 6);
+      return out.slice(0, 12);
     }
 
     /* ================= state ================= */
@@ -937,7 +951,7 @@
     function stageStatsHTML(){
       if (mode === "galaxy"){
         return '<span class="stat-chip"><b class="num">8</b>顆星球</span>' +
-               '<span class="stat-chip"><b class="num">553</b>件作品</span>' +
+               '<span class="stat-chip"><b class="num">' + WORKS_N + '</b>件作品</span>' +
                '<span class="stat-chip"><b class="num">853</b>篇記憶</span>' +
                '<span class="stat-chip"><b class="num">826</b>條連結</span>';
       }
@@ -985,7 +999,7 @@
           html += '<button class="back-btn" id="backBtn" type="button">← 回上一層</button>';
           html += '<div class="crumb-line">' + crumbs + '</div>';
           html += '<span class="tag-pill"><i style="background:' + lf.color + '"></i>' + esc(cont ? cont.name : "星系總覽") + '</span>';
-          html += '<h2>' + esc(lf.name) + '</h2>';
+          html += '<h2>' + esc(lf.full || lf.name) + '</h2>';
           html += '<p>' + esc(lf.desc) + '</p>';
           if (lf.id === "green") html += '<div class="note-box">這顆星還沒命名。教練給它一個名字，我就把它正式點亮。</div>';
           if (lf.stats){
@@ -1160,7 +1174,7 @@
       if (item.kind === "mode"){
         setMode("memory"); memFocus = null; renderPanel(); return;
       }
-      if (item.kind === "link"){ window.open(LIVE_URL, "_blank"); return; }
+      if (item.kind === "link"){ location.href = LIVE_URL; return; }
     }
 
     /* ================= search UI ================= */
@@ -1298,7 +1312,7 @@
           }
         }
         if (q.indexOf("作品") >= 0 && (q.indexOf("多少") >= 0 || q.indexOf("幾") >= 0)){
-          speak("全部作品星球收了 553 件作品，是星系裡最大的一顆。點它就能飛過去看。");
+          speak("全部作品星球收了 " + WORKS_N + " 件作品，是星系裡最大的一顆。點它就能飛過去看。");
           return;
         }
         if (q.indexOf("記憶") >= 0 && (q.indexOf("幾") >= 0 || q.indexOf("多少") >= 0)){
@@ -1403,12 +1417,104 @@
     });
     canvas.addEventListener("pointerleave", function(){ hoverId = null; });
 
+    /* ================= 接上真資料（2026-12-06 教練：Muse 版要跟 Mac 版一樣連資料庫） =================
+       作品：/curated/go/data.js（大樹入口，Mac 版同一份）；近期場次：/api/jarvis/live（Mac 版同一支）。
+       讀不到就維持原本寫好的樹，不會壞。 */
+    var WORK_COLORS = ["#ffb03a","#3fe0ff","#4be3b0","#ff7d6b","#6bb8ff","#ffd97a","#b18cff","#7ee787","#ff9ad5","#9fd3ff"];
+    var PER_RING = 18;   // 一圈最多 18 顆，超過就分組，免得擠成一團
+    function shortName(s){
+      var t = String(s || "").split(/｜|\s[—–-]\s|：/)[0].trim();
+      return t.length > 16 ? t.slice(0, 15) + "…" : t;
+    }
+    function workNode(it, base, idx, color){
+      var nm = shortName(it.n);
+      return { id: base + "-w" + idx, name: nm, full: it.n, color: color, work: 1, url: it.u,
+               desc: (it.d || "") + (it.t ? "（" + it.t + " 上架）" : "") };
+    }
+    function grouped(nodes, base, color){
+      if (nodes.length <= PER_RING) return nodes;
+      var out = [];
+      for (var i = 0; i < nodes.length; i += PER_RING){
+        var part = nodes.slice(i, i + PER_RING);
+        out.push({ id: base + "-g" + (i / PER_RING + 1), name: "第 " + (i + 1) + "～" + (i + part.length) + " 件",
+                   color: color, desc: "這一組有 " + part.length + " 件，點進去一件一件看。", kids: part });
+      }
+      return out;
+    }
+    function catKids(GO, cat, base, color){
+      var nodes = (cat.i || []).map(function(ix){ var it = GO.items[ix]; return it && it.u ? workNode(it, base, ix, color) : null; })
+                               .filter(Boolean);
+      return grouped(nodes, base, color);
+    }
+    function setLeafKids(id, kids, note){
+      var n = NODEMAP[id];
+      if (!n || !kids.length) return;
+      n.kids = kids;
+      if (note) n.desc = note;
+    }
+    function attachGo(GO){
+      var cats = {}; (GO.cats || []).forEach(function(c){ cats[c.id] = c; });
+      WORKS_N = (GO.stats && GO.stats.all) || WORKS_N;
+      var works = planetById("works");
+      works.desc = "教練做過的網頁、課程與作品全收在這顆星，現在共 " + WORKS_N + " 件（跟大樹入口同一份資料，新作品上架會自動出現）。";
+      works.stats = [["作品總數", WORKS_N + " 件"], ["分類", (GO.cats || []).filter(function(c){ return c.i && c.i.length; }).length + " 類"]];
+      if (NODEMAP["wrk-go"]) NODEMAP["wrk-go"].desc = "全部作品的入口頁，" + WORKS_N + " 件作品都從這裡進。";
+      // 最新加入：真的最新作品
+      setLeafKids("wrk-new", grouped((GO.newest || []).map(function(ix){ var it = GO.items[ix]; return it && it.u ? workNode(it, "new", ix, "#ffbe55") : null; }).filter(Boolean), "new", "#ffbe55"),
+                  "最近新上架的作品，跟大樹入口的「最新」同步。");
+      // 每個分類各一顆星（封存、待分類不放軌道，但搜尋找得到）
+      (GO.cats || []).forEach(function(c, i){
+        if (!c.i || !c.i.length || c.id === "todo") return;
+        var color = WORK_COLORS[i % WORK_COLORS.length], base = "cat-" + c.id;
+        works.kids.push({ id: base, name: c.name, color: color, desc: "大樹入口「" + c.name + "」分類，共 " + c.i.length + " 件。",
+                          kids: catKids(GO, c, base, color) });
+      });
+      // 原本只是說明的葉子，接上對應分類的真作品
+      if (cats.bni) setLeafKids("bni-works", catKids(GO, cats.bni, "bw", "#4db2ff"), "大樹入口「BNI 商務團隊」分類，共 " + cats.bni.i.length + " 件。");
+      if (cats.people) setLeafKids("ppl-brand", catKids(GO, cats.people, "pb", "#57d9ae"), "大樹入口「人物・個人品牌」分類，共 " + cats.people.i.length + " 件。");
+      if (cats.course) setLeafKids("talk-all", catKids(GO, cats.course, "tc", "#ffd97a"), "大樹入口「課程・活動」分類，共 " + cats.course.i.length + " 件。");
+      if (cats.assoc){
+        var assoc = planetById("assoc");
+        assoc.kids.push({ id: "asc-all", name: "協會全部作品", color: "#5aa9f5", desc: "大樹入口「協會・組織・公益」分類，共 " + cats.assoc.i.length + " 件。",
+                          kids: catKids(GO, cats.assoc, "aa", "#5aa9f5") });
+      }
+    }
+    function attachLive(L){
+      var ev = (L && L.events) || [];
+      if (!ev.length) return;
+      var talk = planetById("talk");
+      var kids = ev.filter(function(e){ return e.u; }).map(function(e, i){
+        return { id: "ev-" + i, name: shortName(e.t), full: e.t, color: "#ffcf6b", work: 1, url: e.u,
+                 desc: (e.date ? e.date + "　" : "") + (e.role || "") + (e.signup ? "・可線上報名" : "") };
+      });
+      if (kids.length) talk.kids.unshift({ id: "talk-live", name: "近期場次", color: "#ffcf6b",
+        desc: "最近的活動場次（跟 Mac 版星球同一份即時資料）。", kids: grouped(kids, "ev", "#ffcf6b") });
+    }
+    function loadRealData(){
+      var goP = fetch("/curated/go/data.js", { cache: "no-cache" }).then(function(r){ return r.text(); })
+        .then(function(s){ return JSON.parse(s.slice(s.indexOf("=") + 1).trim().replace(/;\s*$/, "")); });
+      var liveP = fetch("/api/jarvis/live").then(function(r){ return r.json(); });
+      Promise.allSettled([goP, liveP]).then(function(res){
+        var changed = false;
+        if (res[0].status === "fulfilled" && res[0].value && res[0].value.items){ attachGo(res[0].value); changed = true; }
+        if (res[1].status === "fulfilled"){ attachLive(res[1].value); changed = true; }
+        if (!changed) return;
+        reindex(); buildSearch();
+        // 停在某一層時，保留位置（節點換成真資料後重新對上）
+        viewPath = viewPath.filter(function(id){ return NODEMAP[id]; });
+        if (leafSel && !NODEMAP[leafSel]) leafSel = null;
+        setupView(); renderPanel();
+        if (searchInput.value.trim()) renderResults();
+      });
+    }
+
     /* ================= init ================= */
     resize();
     setupView();
     renderPanel();
     setState("idle");
     requestAnimationFrame(frame);
+    loadRealData();
     </script>
   <script src="/static/works-form.js" defer></script>
 </body>
