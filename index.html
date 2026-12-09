@@ -333,6 +333,7 @@
       <div class="top-links">
         <a href="https://event.bymyway.com/curated/jarvis-orb/">切換到 Mac 版</a>
         <a href="https://event.bymyway.com/curated/jarvis-orb/memory/" target="_blank" rel="noopener">記憶星球 ↗</a>
+        <a href="https://event.bymyway.com/curated/jarvis-orb/3d/">3D 星球</a>
       </div>
     </header>
 
@@ -457,12 +458,27 @@
     };
     PLANETS.forEach(function(p){ if (KIDS[p.id]) p.kids = KIDS[p.id]; });
 
+    /* 教練 12/09：每顆有自己網站的星都要點得進去（Mac 版有網址的照抄過來） */
+    var URL_FIX = {
+      "bni":"https://chapters.bymyway.com/","bni-war":"https://chapters.bymyway.com/dashboards","bni-admin":"https://chapters.bymyway.com/admin",
+      "bni-chapters":"https://chapters.bymyway.com/","ch-zc":"https://sincere.bymyway.com/","ch-zz":"https://real-diamonds.bymyway.com/",
+      "ch-zx":"https://zhenxin.bymyway.com/","ch-zg":"https://real-wealth.bymyway.com/","ch-t01":"https://team01.bymyway.com/",
+      "bni-team":"https://event.bymyway.com/curated/bestteam/","people":"https://event.bymyway.com/curated/skyteam/",
+      "ppl-web":"https://coach1973.github.io/bigtree-web-guide/muse-paste.html","talk":"https://event.bymyway.com/bigtree/",
+      "talk-tools":"https://event.bymyway.com/admin/sessions","assoc":"https://event.bymyway.com/associations/",
+      "rpl":"https://event.bymyway.com/curated/rpl-leadership/","works":"https://event.bymyway.com/curated/go/",
+      "ai-mac-1":"https://event.bymyway.com/curated/jarvis-orb/memory/","ai-mac-2":"https://muse.ai/","ai-mac-4":"https://coach.bymyway.com/chat",
+      "ai-line-1":"https://bni.bymyway.com/chat","ai-line-2":"https://event.bymyway.com/curated/rongtree/","ai-line-3":"https://seabiscuit.bymyway.com/chat",
+      "ai-console":"https://event.bymyway.com/console/a/c1fef52cd700","fl1-s2":"https://event.bymyway.com/curation/admin",
+      "fl1-s4":"https://event.bymyway.com/campaign/admin","fl4-s1":"https://namecard.bymyway.com/","fl5-s1":"https://namecard.bymyway.com/invoice-admin"
+    };
     /* 把整棵樹攤平：每個節點記下它從根走下來的路徑 */
     var NODEMAP = {}, NODEPATH = {};
     function reindex(){
       NODEMAP = {}; NODEPATH = {};
       function walk(n, path, depth){
         n.depth = depth;
+        if (!n.url && URL_FIX[n.id]) n.url = URL_FIX[n.id];
         NODEMAP[n.id] = n;
         NODEPATH[n.id] = path;
         (n.kids || []).forEach(function(k){ walk(k, path.concat([k.id]), depth + 1); });
@@ -1031,6 +1047,7 @@
           html += '<span class="tag-pill"><i style="background:' + cont.color + '"></i>' + esc(cont.tag || "下一層") + '</span>';
           html += '<h2>' + esc(cont.name) + '</h2>';
           html += '<p>' + esc(cont.desc) + '</p>';
+          if (cont.url) html += '<a class="open-link" href="' + cont.url + '" target="_blank" rel="noopener">🌐 打開「' + esc(cont.name) + '」網站 ↗</a>';
           if (cont.stats){
             html += '<div class="stat-table">';
             cont.stats.forEach(function(s){ html += '<div class="stat-row"><span>' + esc(s[0]) + '</span><b>' + esc(s[1]) + '</b></div>'; });
@@ -1041,7 +1058,7 @@
             html += '<button class="planet-row" type="button" data-' + (n.kids ? 'enter' : 'leaf') + '="' + n.id + '">' +
               '<span class="dot" style="background:' + n.color + ';box-shadow:0 0 9px ' + n.color + '"></span>' +
               '<span class="p-main"><span class="p-name">' + esc(n.name) + '</span><br><span class="p-tag">' + (n.kids ? "底下還有 " + n.kids.length + " 個" : esc(n.desc)) + '</span></span>' +
-              '<span class="chev">›</span></button>';
+              '<span class="chev">' + (!n.kids && n.url ? '↗' : '›') + '</span></button>';
           });
           html += '</div>';
           if (cont.rel && cont.rel.length){
@@ -1148,6 +1165,7 @@
     }
     function selectLeaf(id){
       leafSel = id;
+      var lfN = NODEMAP[id]; if (lfN && lfN.url) window.open(lfN.url, '_blank', 'noopener');
       renderPanel();
     }
     function goUp(){
